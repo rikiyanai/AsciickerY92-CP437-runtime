@@ -21,6 +21,22 @@ function Get-InstalledDistros {
     return @($lines | ForEach-Object { ([string]$_).Replace([string][char]0, '').Trim() } | Where-Object { $_ })
 }
 
+function Get-ResumeCommand {
+    param([string]$InstallerPath, [hashtable]$Options)
+    # RunOnce is a native command line, not a PowerShell expression. Preserve
+    # the original install selection and quote values using Windows argv rules.
+    $quote = {
+        param([string]$Value)
+        '"' + (($Value -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"'
+    }
+    $arguments = @('powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (& $quote $InstallerPath))
+    foreach ($name in @('Distro', 'SourceRef', 'SourceDirectory', 'UserName')) {
+        if ($Options[$name]) { $arguments += @("-$name", (& $quote ([string]$Options[$name]))) }
+    }
+    if ($Options['NoLaunch']) { $arguments += '-NoLaunch' }
+    return $arguments -join ' '
+}
+
 if ($Distro -notmatch '^[A-Za-z0-9._-]+$' -or $SourceRef -notmatch '^[A-Za-z0-9._/-]+$') {
     throw 'Invalid distribution or source reference.'
 }
@@ -48,7 +64,10 @@ if ($PSCommandPath) {
 if (!(Get-InstalledDistros | Where-Object { $_ -eq $Distro })) {
     Write-Host 'Installing Ubuntu and WSL. Windows may ask for administrator approval.'
     New-Item -Path $runOnceKey -Force | Out-Null
-    $resume = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$cachedInstaller`""
+    $resume = Get-ResumeCommand -InstallerPath $cachedInstaller -Options @{
+        Distro = $Distro; SourceRef = $SourceRef; SourceDirectory = $SourceDirectory
+        UserName = $UserName; NoLaunch = $NoLaunch.IsPresent
+    }
     New-ItemProperty -Path $runOnceKey -Name 'AsciickerSetup' -Value $resume -PropertyType String -Force | Out-Null
     try {
         $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$cachedInstaller`" -BootstrapWsl -Distro `"$Distro`""

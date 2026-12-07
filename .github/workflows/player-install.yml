@@ -30,10 +30,7 @@ jobs:
             sudo bash scripts/install-player.sh --user "$(id -un)" --ref "$GITHUB_REF_NAME"
           fi
           "$HOME/.local/bin/asciicker" --check
-      - name: Check Windows installer syntax
+      - name: Check Windows installer syntax and reboot resume
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/install-windows.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count) { $errors | Format-List; exit 1 }
+          & ./tests/test_install_windows.ps1
