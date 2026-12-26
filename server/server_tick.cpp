@@ -10161,6 +10161,37 @@ static void ServerTick(ServerState* state) // FL-2957: main server tick — tick
     SvrRecordTickPhase(state, SVR_TICK_PHASE_SNAPSHOT, state->snapshot_total_us);
 }
 
+#ifdef ASCIICKER_SOLO_WEB
+// The tick loop of the in-page server: its worker calls SoloTickStep from a timer.
+static uint64_t solo_prev_time = 0;
+
+void SoloTickBegin(ServerState* state)
+{
+    solo_prev_time = a3dGetTime();
+    state->tick_stamp_us = solo_prev_time;
+    for (int i = 0; i < state->npc_count; i++)
+        if (state->npcs[i].physics)
+            SyncPhysicsStamp(state->npcs[i].physics, solo_prev_time);
+}
+
+void SoloTickStep(ServerState* state)
+{
+    const uint64_t now = a3dGetTime();
+    uint64_t frame_time = now - solo_prev_time;
+    solo_prev_time = now;
+    if (frame_time > SVR_SPIRAL_CLAMP_US)
+        frame_time = SVR_SPIRAL_CLAMP_US;
+    state->accumulated_time_us += frame_time;
+    while (state->accumulated_time_us >= SVR_TICK_INTERVAL_US)
+    {
+        state->accumulated_time_us -= SVR_TICK_INTERVAL_US;
+        state->tick++;
+        state->tick_stamp_us += SVR_TICK_INTERVAL_US;
+        ServerTick(state);
+    }
+}
+#endif
+
 void ServerTickLoop(ServerState* state)
 {
     uint64_t prev_time = a3dGetTime();
@@ -10228,6 +10259,13 @@ void ServerTickLoop(ServerState* state)
 #include <netinet/in.h>   // sockaddr_in for per-IP rate limiting (RQ-103)
 
 // Work around <netinet/tcp.h> colliding with this codebase's TCP_CLOSE().
+
+#ifdef ASCIICKER_SOLO_WEB
+#include "solo_web.h"
+#define poll solo_poll
+#define recv solo_recv
+#define send solo_send
+#endif
 
 static void SvrSetNonBlockingFd(int fd)
 {
@@ -11376,9 +11414,13 @@ void* IOThreadEntry(void* arg)
     __atomic_store_n(&state->io_poll_work_pending_last, 0u, __ATOMIC_RELAXED);
     SvrEnsureIOWakePipe(state);
 
+#ifdef ASCIICKER_SOLO_WEB
+    while (SoloIOLoopActive())
+#else
     printf("[io] IO thread started\n");
 
     while (__atomic_load_n(&isRunning, __ATOMIC_ACQUIRE))
+#endif
     {
         // ── Drain accept ring (P1.4: register sockets from accept thread) ──
         AcceptRing* aring = &state->accept_ring;
@@ -11549,6 +11591,9 @@ void* IOThreadEntry(void* arg)
 
         if (nfds == 0)
         {
+#ifdef ASCIICKER_SOLO_WEB
+            break;
+#endif
             THREAD_SLEEP(1);
             continue;
         }
@@ -12182,7 +12227,9 @@ void* IOThreadEntry(void* arg)
         }
     }
 
+#ifndef ASCIICKER_SOLO_WEB
     printf("[io] IO thread stopped\n");
+#endif
     return NULL;
 }
 

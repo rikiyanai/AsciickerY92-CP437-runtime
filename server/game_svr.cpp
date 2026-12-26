@@ -92,6 +92,7 @@
 #include "network.h"
 #include "server_state.h"
 #include "sprite_registry.h"
+#include "solo_web.h"
 
 #if defined(__linux__) || defined(__APPLE__)
 #ifdef __linux__
@@ -471,7 +472,7 @@ int main(int argc, char* argv[])
         size_t len = 2;
 		strcpy(abs_buf, "./");
 		abs_path = abs_buf;
-		#if defined(__linux__) || defined(__APPLE__)
+		#if defined(__linux__) || defined(__APPLE__) || defined(__EMSCRIPTEN__)
         abs_path = realpath(argv[0], abs_buf);
         char* last_slash = strrchr(abs_path, '/');
         if (last_slash)
@@ -625,6 +626,12 @@ int main(int argc, char* argv[])
 	// Initialize NPCs from EnemyGen spawn points
 	SvrInitNpcs(g_state);
 	SvrInitWorldItems(g_state);
+
+#ifdef ASCIICKER_SOLO_WEB
+	// The page is the only client, see solo_web.h.
+	SoloServerReady(g_state);
+	return 0;
+#endif
 
 	// ── Setup listen socket ──────────────────────────────────────
 	TCP_SOCKET inherited_listen = INVALID_TCP_SOCKET;

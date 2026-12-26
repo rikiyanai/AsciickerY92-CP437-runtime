@@ -4058,7 +4058,12 @@
         // Server URL: explicit param > ?server= URL param > auto-detect
         var server_param = override_server || urlParams.get("server");
         var ws_url;
-        if (server_param) {
+        var solo = !server_param && window.AK_SOLO;
+        if (solo) {
+          // The server runs in this page, see web/solo.js.
+          ak_endpoint_source = "solo";
+          ws_url = window.AK_SOLO.url;
+        } else if (server_param) {
           server_param = NormalizeServerForWs(server_param);
           if (!server_param)
           {
@@ -4113,7 +4118,10 @@
 	        document.title = "CONNECTING: " + ws_url;
 	        ak_last_ws_url = ws_url;
 	        ak_connect_started_stamp = Date.now();
-	        ShowLoginOverlay("Connecting to server...\n" + ws_url, { busy: true, buttonText: "CONNECTING..." });
+	        if (solo)
+	          ShowLoginOverlay("Starting single player...", { busy: true, buttonText: "STARTING..." });
+	        else
+	          ShowLoginOverlay("Connecting to server...\n" + ws_url, { busy: true, buttonText: "CONNECTING..." });
 
         function teardown_connection(conn) {
           if (conn && typeof conn.__ak_epoch === "number" && conn.__ak_epoch === ak_connection_epoch)
@@ -4227,12 +4235,12 @@
           hard_disconnect(reason, false);
         }
         var connect_timer = setTimeout(function() {
-          handle_connect_failure("timeout after 8s");
-        }, 8000);
+          handle_connect_failure(solo ? "single player did not start" : "timeout after 8s");
+        }, solo ? 120000 : 8000);
 
         try
         {
-	        connection = new WebSocket(ws_url);
+	        connection = solo ? window.AK_SOLO.connect() : new WebSocket(ws_url);
         }
         catch (err)
         {
@@ -5034,6 +5042,8 @@
           if (_defaultStartViewPending) {
             _defaultStartViewPending = false;
             try {
+              // ZoomOut counts from the font that Resize picks.
+              Resize(null);
               ZoomOut();
             } catch (e) {
               window.__ak_diag.pageErrorCount = (window.__ak_diag.pageErrorCount || 0) + 1;

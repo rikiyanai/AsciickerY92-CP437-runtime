@@ -134,6 +134,11 @@ static uint64_t IOLagRealtimeEpochUs()
     return (uint64_t)ts.tv_sec * 1000000ull + (uint64_t)ts.tv_nsec / 1000ull;
 }
 
+#ifdef ASCIICKER_SOLO_WEB
+#include "solo_web.h"
+#define send solo_send
+#endif
+
 bool IOFlushControlFrames(ServerState* state, int ci,
                           ClientIO* cio, int max_frames)
 {
