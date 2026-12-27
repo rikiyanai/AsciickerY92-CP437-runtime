@@ -450,6 +450,7 @@ if [ ! -f docs/player-guide.md ]; then
     exit 1
 fi
 cp docs/player-guide.md .web/player-guide.md
+cp LICENSE .web/LICENSE.txt
 # CP437 bitmap fonts are loaded at runtime via <Image> (not preloaded into WASM VFS)
 cp -r assets/fonts/. .web/fonts
 # FL-4131: compiled extended glyph atlases are fetched by browser WebGL binding,
