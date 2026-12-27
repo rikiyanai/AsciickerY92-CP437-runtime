@@ -2,8 +2,6 @@ name: pages
 
 # The single player demo: https://rikiworld.com/AsciickerY92-CP437-runtime/
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
