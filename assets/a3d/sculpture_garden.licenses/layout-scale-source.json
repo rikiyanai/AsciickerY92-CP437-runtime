@@ -1,0 +1,23 @@
+{
+  "schema": "sculpture_garden.layout_scale.v1",
+  "source_repository": "rikiyanai/asciicker-Y9-2",
+  "generator": "scripts/a3d/build_sculpture_garden.py",
+  "physical_scale": 4,
+  "map_sha256": "4bcc6639d05ebaab5b2052745626738f15ab33843974fd37f907b50523da48d5",
+  "previous_map_sha256": "fb6cc41d597caeff6ceb39dd98ae2d515a5b70a71796a5415675ac2806e80bb3",
+  "bounds_xz": [
+    -448,
+    448,
+    -448,
+    448
+  ],
+  "terrain_patches": 12544,
+  "authored_spawn_xz": [
+    -32.4,
+    144
+  ],
+  "ground_height": 4,
+  "changes": "Scenery, sculpture transforms, paths, terrain extent and player start enlarged fourfold; actor size and ground datum unchanged. Original mesh sources, authors and licence records are retained.",
+  "generator_commit": "fd31ab84728ce7dea3a2af745cb17fd732ba8caf",
+  "generator_file_sha256": "b388bd48f1b039c50a056c4cf90595f3275b275532a6ded5e381e311f5f24305"
+}
