@@ -93,6 +93,9 @@
 #include "server_state.h"
 #include "sprite_registry.h"
 #include "solo_web.h"
+#ifdef ASCIICKER_SOLO_WEB
+#include "solo_map_spawn.h"
+#endif
 
 #if defined(__linux__) || defined(__APPLE__)
 #ifdef __linux__
@@ -582,6 +585,11 @@ int main(int argc, char* argv[])
 
 	if (world)
 		RebuildWorld(world, true);
+
+#ifdef ASCIICKER_SOLO_WEB
+    // Used only if the loaded map has no player start; explicit overrides remain intact.
+    SoloSetMapSpawnDefaults(map_path);
+#endif
 
 	// ── Initialize authoritative server state ─────────────────────
 	g_state = (ServerState*)calloc(1, sizeof(ServerState));
