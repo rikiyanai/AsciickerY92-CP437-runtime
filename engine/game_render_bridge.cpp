@@ -1910,7 +1910,7 @@ void Game::Render(uint64_t _stamp, AnsiCell* ptr, int width, int height)
 		if (!ui.show_minimap && !ui.show_inventory && !ui.main_menu && ui.menu_depth < 0)
 		{
 			const MinimapBounds map_tab = RuntimeMinimapBounds(width, height, false);
-			if (map_tab.w) DrawMiniText(ptr, width, height, map_tab.x, map_tab.y + 1, "[ MAP ]", 0x0F, 0x00, map_tab.w);
+			if (map_tab.w) DrawMiniText(ptr, width, height, map_tab.x, map_tab.y + 1, "[ MAP ]", 231, 16, map_tab.w);
 		}
 		if (render_runtime_minimap)
 		{

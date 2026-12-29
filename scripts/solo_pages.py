@@ -5,6 +5,7 @@ Lists the files in index.data for the in-page server, and adds solo.js to the pa
 """
 
 import json
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -41,7 +42,21 @@ def main() -> None:
         if html.count("<head>") != 1:
             raise SystemExit("expected one <head> in index.html")
         page.write_text(html.replace("<head>", "<head>\n    " + SCRIPT), encoding="utf-8")
-    print(f"{len(files)} files for the in-page server")
+    # Invalidate worker assets even when only the authoritative server changes.
+    html = page.read_text(encoding="utf-8")
+    match = re.search(r'window\.__akBuildVersion = "([0-9a-f]{16})";', html)
+    if not match:
+        raise SystemExit("missing stamped browser build version")
+    old = match.group(1)
+    digest = hashlib.sha256(html.replace(old, "__BUILD_VERSION__").encode())
+    for name in ("index.js", "index.wasm", "index.data", "map-catalog.js",
+                 "map-packs/manifest.json", "solo-server.js", "solo-server.wasm",
+                 "solo.js", "solo-worker.js", "solo-files.json"):
+        digest.update(name.encode())
+        digest.update((web / name).read_bytes())
+    version = digest.hexdigest()[:16]
+    page.write_text(html.replace(old, version), encoding="utf-8")
+    print(f"{len(files)} files for the in-page server; complete build {version}")
 
 
 if __name__ == "__main__":
