@@ -1,0 +1,304 @@
+{
+  "created": "2026-07-31T10:25:21.312615+00:00",
+  "modified": "2026-07-31T10:25:23.113836+00:00",
+  "id": 21415861,
+  "conceptrecid": "20235603",
+  "doi": "10.5281/zenodo.21415861",
+  "conceptdoi": "10.5281/zenodo.20235603",
+  "doi_url": "https://doi.org/10.5281/zenodo.21415861",
+  "metadata": {
+    "title": "Study of The Thinker",
+    "doi": "10.5281/zenodo.21415861",
+    "publication_date": "2026-07-17",
+    "description": "The Thinker\u00a0was originally conceived as part of\u00a0The Gates of Hell, monumental bronze doors commissioned for a proposed Museum of Decorative Arts in Paris. This was Rodin's first major government commission. He planned an assembly of 180 figures inspired by Dante Alighieri's poem\u00a0Inferno. Ultimately, plans for the museum fell through and\u00a0The Gates\u00a0were never completed. However, it became the defining project of Rodin's career, providing him with a storehouse of figures to rework, rearrange and repurpose.  In 1888, Rodin developed\u00a0The Thinker\u00a0as an independent work. Like most of his sculptures, it was originally modelled in clay, then cast in plaster. The resulting form could be copied, enlarged to monumental size, and transposed to bronze or marble.  Rodin never replicated the exact physical proportions of his models, and these differences became even more pronounced when the sculpture was enlarged. The Thinker's foot was later presented as a work in its own right, mounted on a decorative plaster pedestal.",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Scan-the-World",
+        "affiliation": null
+      }
+    ],
+    "keywords": [
+      "Sculpture"
+    ],
+    "version": "Enriched",
+    "resource_type": {
+      "title": "Dataset",
+      "type": "dataset"
+    },
+    "license": {
+      "id": "cc-by-nc-sa-4.0"
+    },
+    "communities": [
+      {
+        "id": "3dbigdataspace"
+      }
+    ],
+    "relations": {
+      "version": [
+        {
+          "index": 1,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "20235603"
+          }
+        }
+      ]
+    }
+  },
+  "title": "Study of The Thinker",
+  "links": {
+    "self": "https://zenodo.org/api/records/21415861",
+    "self_html": "https://zenodo.org/records/21415861",
+    "preview_html": "https://zenodo.org/records/21415861?preview=1",
+    "doi": "https://doi.org/10.5281/zenodo.21415861",
+    "self_doi": "https://doi.org/10.5281/zenodo.21415861",
+    "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.21415861",
+    "reserve_doi": "https://zenodo.org/api/records/21415861/draft/pids/doi",
+    "parent": "https://zenodo.org/api/records/20235603",
+    "parent_html": "https://zenodo.org/records/20235603",
+    "parent_doi": "https://doi.org/10.5281/zenodo.20235603",
+    "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.20235603",
+    "self_iiif_manifest": "https://zenodo.org/api/iiif/record:21415861/manifest",
+    "self_iiif_sequence": "https://zenodo.org/api/iiif/record:21415861/sequence/default",
+    "files": "https://zenodo.org/api/records/21415861/files",
+    "media_files": "https://zenodo.org/api/records/21415861/media-files",
+    "thumbnails": {
+      "10": "https://zenodo.org/api/iiif/record:21415861:d858c06c64166eba760cb441c89deee9_r090.png/full/%5E10,/0/default.jpg",
+      "50": "https://zenodo.org/api/iiif/record:21415861:d858c06c64166eba760cb441c89deee9_r090.png/full/%5E50,/0/default.jpg",
+      "100": "https://zenodo.org/api/iiif/record:21415861:d858c06c64166eba760cb441c89deee9_r090.png/full/%5E100,/0/default.jpg",
+      "250": "https://zenodo.org/api/iiif/record:21415861:d858c06c64166eba760cb441c89deee9_r090.png/full/%5E250,/0/default.jpg",
+      "750": "https://zenodo.org/api/iiif/record:21415861:d858c06c64166eba760cb441c89deee9_r090.png/full/%5E750,/0/default.jpg",
+      "1200": "https://zenodo.org/api/iiif/record:21415861:d858c06c64166eba760cb441c89deee9_r090.png/full/%5E1200,/0/default.jpg"
+    },
+    "latest": "https://zenodo.org/api/records/21415861/versions/latest",
+    "latest_html": "https://zenodo.org/records/21415861/latest",
+    "versions": "https://zenodo.org/api/records/21415861/versions",
+    "draft": "https://zenodo.org/api/records/21415861/draft",
+    "access_links": "https://zenodo.org/api/records/21415861/access/links",
+    "access_grants": "https://zenodo.org/api/records/21415861/access/grants",
+    "access_users": "https://zenodo.org/api/records/21415861/access/users",
+    "access_request": "https://zenodo.org/api/records/21415861/access/request",
+    "access": "https://zenodo.org/api/records/21415861/access",
+    "communities": "https://zenodo.org/api/records/21415861/communities",
+    "communities-suggestions": "https://zenodo.org/api/records/21415861/communities-suggestions",
+    "request_deletion": "https://zenodo.org/api/records/21415861/request-deletion",
+    "file_modification": "https://zenodo.org/api/records/21415861/file-modification",
+    "quota_increase": "https://zenodo.org/api/records/21415861/quota-increase",
+    "requests": "https://zenodo.org/api/records/21415861/requests"
+  },
+  "updated": "2026-07-31T10:25:23.113836+00:00",
+  "recid": "21415861",
+  "revision": 4,
+  "files": [
+    {
+      "id": "cd15e58f-66c1-4c0a-8a5e-c167412119b5",
+      "key": "d858c06c64166eba760cb441c89deee9_r090.png",
+      "size": 183995,
+      "checksum": "md5:c4a881d307ebec95b8d09f1b7293bc87",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_r090.png/content"
+      }
+    },
+    {
+      "id": "2e72c838-d2c5-447b-ba14-940aca869e1a",
+      "key": "edm.validation.json",
+      "size": 14703,
+      "checksum": "md5:33ff4d436a78fe6f1547be68f10c5b5b",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/edm.validation.json/content"
+      }
+    },
+    {
+      "id": "97ec4dfd-c85f-4752-b1bf-6fe775825b96",
+      "key": "mets.xml",
+      "size": 6740,
+      "checksum": "md5:98d75f6f77a5432b2d0f16130ca72459",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/mets.xml/content"
+      }
+    },
+    {
+      "id": "4c51ba26-9057-491d-8b29-9c5656c76928",
+      "key": "d858c06c64166eba760cb441c89deee9_r270.png",
+      "size": 163849,
+      "checksum": "md5:873a12cace39ab08b105070ea8080da8",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_r270.png/content"
+      }
+    },
+    {
+      "id": "0502e91f-cdd0-4999-864b-47e22bcfb9f9",
+      "key": "d858c06c64166eba760cb441c89deee9_r000.png",
+      "size": 189439,
+      "checksum": "md5:19a9bda4821fb2d32aea69ae5843cbb1",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_r000.png/content"
+      }
+    },
+    {
+      "id": "2027c7a3-35eb-40b0-afb3-6bb911b8d91a",
+      "key": "edm.xml",
+      "size": 6644,
+      "checksum": "md5:bcaf596b9f49c449642fd4dfded72504",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/edm.xml/content"
+      }
+    },
+    {
+      "id": "d5e40b75-e62c-4ffa-b584-32ea66ad85b4",
+      "key": "d858c06c64166eba760cb441c89deee9.glb",
+      "size": 26212076,
+      "checksum": "md5:6504a6c4643c9c8677ba005b680a773f",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9.glb/content"
+      }
+    },
+    {
+      "id": "6b676e70-d6a3-45fe-b799-d68628d4128b",
+      "key": "d858c06c64166eba760cb441c89deee9_r180.png",
+      "size": 190003,
+      "checksum": "md5:4ee56f6d5c6b06d39ccb2a15e87c409d",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_r180.png/content"
+      }
+    },
+    {
+      "id": "c23bab64-c9dc-4e5e-91cd-2574bbe09be6",
+      "key": "iiif.json",
+      "size": 3288,
+      "checksum": "md5:bbdee7bae287e8d66f273b518f3e1841",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/iiif.json/content"
+      }
+    },
+    {
+      "id": "3e7cb5d0-7b87-4b54-ad76-518cdfb21db8",
+      "key": "d858c06c64166eba760cb441c89deee9_top.png",
+      "size": 164040,
+      "checksum": "md5:590365bb005fb9c877d86be718555122",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_top.png/content"
+      }
+    },
+    {
+      "id": "08febb11-6f91-4265-a029-5cf5737844b4",
+      "key": "d858c06c64166eba760cb441c89deee9.usdz",
+      "size": 211388053,
+      "checksum": "md5:81aff7220ed0219b149502f01e81e45c",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9.usdz/content"
+      }
+    },
+    {
+      "id": "2f8e6780-151c-4850-aa86-0b949b699607",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized.glb",
+      "size": 190022372,
+      "checksum": "md5:2ddb4c3d17b358f7cfd648ee08c4c0f3",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized.glb/content"
+      }
+    },
+    {
+      "id": "f815d929-4013-4048-a0ee-224fdab4f958",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized_compressed.glb",
+      "size": 6934428,
+      "checksum": "md5:64c9cecffe23977cbdff7dec2036dde4",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized_compressed.glb/content"
+      }
+    },
+    {
+      "id": "2669a685-045b-4abf-b80f-edf48025ef91",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized_optimized.glb",
+      "size": 2456728,
+      "checksum": "md5:3e4e3875adaae4eafb1d00197f58326a",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized_optimized.glb/content"
+      }
+    },
+    {
+      "id": "07e5545c-4e82-4b8c-ae63-195b3612480e",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized_optimized-0.500.glb",
+      "size": 657664,
+      "checksum": "md5:31380a6a8e45937f019346fde48ed812",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized_optimized-0.500.glb/content"
+      }
+    },
+    {
+      "id": "f35b73c1-7b17-4acd-ae61-0572b9ff6030",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized_optimized-0.250.glb",
+      "size": 566892,
+      "checksum": "md5:ad5934f784d7db02a530158ee7325e4e",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized_optimized-0.250.glb/content"
+      }
+    },
+    {
+      "id": "145e63c1-e1b0-4448-a4c8-11fef7b02169",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized-0.250.glb",
+      "size": 1761496,
+      "checksum": "md5:ea611e39eb88cdded7ad5b9ab3a0119f",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized-0.250.glb/content"
+      }
+    },
+    {
+      "id": "6e61ed13-ef82-48c8-aeef-1614bcca088c",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized_optimized-0.100.glb",
+      "size": 509392,
+      "checksum": "md5:53c606745f1b8f5a2211da1abd3ae9ac",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized_optimized-0.100.glb/content"
+      }
+    },
+    {
+      "id": "90df3c1f-61ab-4482-8754-2d6387415ec0",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized-0.100.glb",
+      "size": 770468,
+      "checksum": "md5:d8cf4c78659883d9db615e19c9ba8c75",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized-0.100.glb/content"
+      }
+    },
+    {
+      "id": "6e5bc246-0e2d-490e-b19c-19e2d803d69a",
+      "key": "d858c06c64166eba760cb441c89deee9_normalized-0.500.glb",
+      "size": 3090340,
+      "checksum": "md5:e364900d76ef8653b80ed31fa419fe42",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/d858c06c64166eba760cb441c89deee9_normalized-0.500.glb/content"
+      }
+    },
+    {
+      "id": "f9a53996-45fb-4442-bb44-8cdc366dc1d4",
+      "key": "enrichments.json",
+      "size": 5937,
+      "checksum": "md5:25c6430fb8dcc6ec872aabd9c1da5625",
+      "links": {
+        "self": "https://zenodo.org/api/records/21415861/files/enrichments.json/content"
+      }
+    }
+  ],
+  "swh": {},
+  "owners": [
+    {
+      "id": "1197195"
+    }
+  ],
+  "status": "published",
+  "stats": {
+    "downloads": 158,
+    "unique_downloads": 158,
+    "views": 26,
+    "unique_views": 26,
+    "version_downloads": 133,
+    "version_unique_downloads": 133,
+    "version_unique_views": 10,
+    "version_views": 10
+  },
+  "state": "done",
+  "submitted": true
+}

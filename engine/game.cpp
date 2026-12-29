@@ -342,7 +342,7 @@ void InitGame(Game* g, int water, float pos[3], float yaw, float dir, float lt[4
 	FL933TraceInitGameStage("InitGame:entry", g);
 	g->ui.menu_depth = -1;
 
-	g->session.perspective = false;
+	g->session.perspective = true;
 	g->session.blood = true;
 
 	memset(&g->debug, 0, sizeof(DebugTelemetryState));

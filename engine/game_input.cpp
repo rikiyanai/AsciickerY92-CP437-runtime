@@ -62,6 +62,7 @@ extern uint64_t GetTime();
 extern Material mat[256];
 
 #include "game_input.h"
+#include "minimap_controls.h"
 
 // FL-2481: client cooldown must exceed the server's 12-tick (400ms) cooldown
 // by enough margin to absorb network jitter and tick-boundary alignment.
@@ -1992,6 +1993,17 @@ void Game::StartContact(int id, int x, int y, int b)
 	int cp[2] = { x,y };
 	ScreenToCell(cp);
 
+	if (b == 1 && ui.menu_depth < 0 && !ui.show_inventory && !ui.show_keyb && !player.talk_box &&
+		RuntimeMinimapBounds(session.render_size[0], session.render_size[1], ui.show_minimap).contains(cp[0], cp[1]))
+	{
+		con->action = Input::Contact::MINIMAP;
+		con->drag = b;
+		con->pos[0] = con->drag_from[0] = x;
+		con->pos[1] = con->drag_from[1] = y;
+		if (!ui.show_minimap) ui.show_minimap = true;
+		return;
+	}
+
 	bool hit = false;
 	int mrg = 0;
 	int cap = -1;
@@ -2664,6 +2676,15 @@ void Game::MoveContact(int id, int x, int y)
 	con->pos[0] = x;
 	con->pos[1] = y;
 
+	if (con->action == Input::Contact::MINIMAP)
+	{
+		int from[2] = { con->drag_from[0], con->drag_from[1] };
+		int to[2] = { x, y };
+		ScreenToCell(from); ScreenToCell(to);
+		if (MinimapSwipeLeft(to[0]-from[0], to[1]-from[1])) ui.show_minimap = false;
+		return;
+	}
+
 	switch (con->action)
 	{
 		case Input::Contact::ITEM_GRID_CLICK:
@@ -2797,6 +2818,14 @@ void Game::MoveContact(int id, int x, int y)
 void Game::EndContact(int id, int x, int y)
 {
 	Input::Contact* con = input.contact + id;
+
+	if (con->action == Input::Contact::MINIMAP)
+	{
+		MoveContact(id, x, y);
+		con->action = Input::Contact::NONE;
+		con->drag = 0;
+		return;
+	}
 
 	// any contact end must cancel autorep
 	con->pos[0] = x;

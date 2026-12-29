@@ -28,7 +28,7 @@
       console.error("[solo] " + (event.message || "worker failed"));
       self._end(1006, "single player stopped: " + (event.message || "worker failed"));
     };
-    worker.postMessage({ type: "start", version: version });
+    worker.postMessage({ type: "start", version: version, map: AK_MAPS.selected(location.search).path });
   }
 
   SoloSocket.prototype._end = function (code, reason) {

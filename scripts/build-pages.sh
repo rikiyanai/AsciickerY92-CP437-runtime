@@ -44,7 +44,7 @@ em++ "${flags[@]}" -std=c++20 -fno-exceptions "${inputs[@]}" \
   -s NO_EXIT_RUNTIME=1 \
   -s FORCE_FILESYSTEM=1 \
   -s EXPORTED_FUNCTIONS=_main,_malloc,_free \
-  -s EXPORTED_RUNTIME_METHODS=HEAPU8,ENV,FS
+  -s EXPORTED_RUNTIME_METHODS=HEAPU8,ENV,FS,addRunDependency,removeRunDependency
 
 cp web/solo.js web/solo-worker.js .web/
 python3 scripts/solo_pages.py .web

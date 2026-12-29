@@ -1,9 +1,11 @@
 // Runs the server (solo-server.js, solo-server.wasm) for solo.js. It reads the same
 // index.data as the game; solo-files.json says where each file is in it.
 "use strict";
+importScripts("map-catalog.js" + self.location.search);
 
 var version = "";
 var tickTimer = 0;
+var selectedMap = "assets/a3d/game_map_y8.a3d";
 
 function url(name) {
   return name + (version ? "?v=" + encodeURIComponent(version) : "");
@@ -25,11 +27,13 @@ async function start() {
     load("solo-files.json").then(function (r) { return r.json(); }),
     load("index.data").then(function (r) { return r.arrayBuffer(); })
   ]);
+  var map = AK_MAPS.maps.find(function (entry) { return entry.path === selectedMap; });
+  if (!map) throw Error("Unknown map");
   var files = parts[0];
   var data = new Uint8Array(parts[1]);
 
   self.Module = {
-    arguments: ["assets/a3d/game_map_y8.a3d"],
+    arguments: [selectedMap],
     locateFile: url,
     print: function () {},
     printErr: function (text) { console.warn("[solo server] " + text); },
@@ -42,6 +46,12 @@ async function start() {
         FS.writeFile(file.filename, data.subarray(file.start, file.end));
       });
       data = null;
+      if (map.id !== "moon") {
+        Module.addRunDependency("selected-map");
+        AK_MAPS.install(map.id, FS, version).then(function () {
+          Module.removeRunDependency("selected-map");
+        }).catch(fail);
+      }
     }],
     soloSend: function (opcode, bytes) {
       if (opcode === 8) {
@@ -86,6 +96,7 @@ self.onmessage = function (event) {
   var m = event.data;
   if (m.type === "start") {
     version = m.version;
+    selectedMap = m.map || selectedMap;
     start().catch(fail);
   } else if (m.type === "data") {
     receive(2, new Uint8Array(m.data));

@@ -2273,18 +2273,18 @@ bool IsFullscreen(Game* g);
 
 static void main_menu_zoomin(MainMenuContext* m)
 {
-	#ifndef SERVER
-	if (NextGLFont())
-        mainmenu_dither = mainmenu_dither_hidden;
-	#endif
+    (void)m;
+    game->camera.zoom *= 1.1f;
+    if (game->camera.zoom > 5.0f) game->camera.zoom = 5.0f;
+    mainmenu_dither = mainmenu_dither_hidden;
 }
 
 static void main_menu_zoomout(MainMenuContext* m)
 {
-	#ifndef SERVER
-	if (PrevGLFont())
-        mainmenu_dither = mainmenu_dither_hidden;
-	#endif
+    (void)m;
+    game->camera.zoom /= 1.1f;
+    if (game->camera.zoom < 0.2f) game->camera.zoom = 0.2f;
+    mainmenu_dither = mainmenu_dither_hidden;
 }
 
 static void main_menu_fullscreen(MainMenuContext* m)

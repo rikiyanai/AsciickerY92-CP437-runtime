@@ -52,6 +52,7 @@ struct InputState
         {
             NONE,
             KEYBCAP,
+            MINIMAP, // consumes a minimap swipe through release
             PLAYER,
             TORQUE, // can be abs (right mouse but) or (timer touch on margin)
             FORCE,

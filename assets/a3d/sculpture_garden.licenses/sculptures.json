@@ -1,0 +1,67 @@
+{
+  "$schema": "sculpture_garden_licenses.v1",
+  "changes": "Every sculpture mesh here is reduced and re-coloured from the named source.",
+  "sculptures": {
+    "bartholomew": {
+      "author": "BodyParts3D (DBCLS); Z-Anatomy (Gauthier Kervyn); Charleeh/ecorche",
+      "commercial_use": true,
+      "license": "CC-BY-SA-4.0",
+      "source_url": "https://github.com/Charleeh/ecorche",
+      "status": "recorded",
+      "title": "St Bartholomew / Exquisite Pain (derived from Ecorche)"
+    },
+    "david": {
+      "author": "Maxider",
+      "commercial_use": true,
+      "license": "CC-BY-4.0",
+      "source_url": "https://zenodo.org/records/10328768",
+      "status": "recorded",
+      "title": "David"
+    },
+    "hand": {
+      "author": "deep3dstudio",
+      "commercial_use": false,
+      "license": "CC-BY-NC-4.0",
+      "source_url": "https://sketchfab.com/3d-models/female-hand-3e9b8ad1942048e3a267d92fb1124d46",
+      "status": "recorded in assets/meshes/incoming/female_hand.source.json",
+      "title": "Female hand"
+    },
+    "laocoon": {
+      "author": "Scan the World",
+      "commercial_use": false,
+      "license": "CC-BY-NC-SA-4.0",
+      "source_url": "https://zenodo.org/records/21165416",
+      "status": "recorded",
+      "title": "Laocoon and His Sons"
+    },
+    "nike": {
+      "author": "Cosmo Wenman",
+      "commercial_use": true,
+      "license": "CC-BY-4.0",
+      "source_url": "https://sketchfab.com/3d-models/4edd6459f2834e7ab0b395e71cee2513",
+      "status": "recorded",
+      "title": "Winged Victory of Samothrace"
+    },
+    "pieta": {
+      "author": "re1monsen",
+      "commercial_use": true,
+      "license": "CC-BY-4.0",
+      "source_url": "https://sketchfab.com/3d-models/pieta-1c7dfd9f5f68492a80700c30ea124d2c",
+      "status": "read from api.sketchfab.com/v3/models/1c7dfd9f5f68492a80700c30ea124d2c on 2026-12-23; no licence was recorded in either repository when the file was imported",
+      "title": "Pieta"
+    },
+    "thinker": {
+      "author": "Scan-the-World",
+      "commercial_use": false,
+      "license": "CC-BY-NC-SA-4.0",
+      "source_url": "https://zenodo.org/records/21415861",
+      "status": "recorded",
+      "title": "Study of The Thinker"
+    }
+  },
+  "source_notes": {
+    "trueff-shallot/apps/chapel/authoring/inputs/statue-garden/DAVID-THINKER-SOURCES.md": "2a394c3d1738017d0f3efecdf15d2ff7a5e6ce30d13ad5a8d3f161bbb04cb8c9",
+    "trueff-shallot/apps/chapel/authoring/inputs/statue-garden/SOURCES.md": "7dd8f85254f7c9888d1e12cb2abf172b1de438b866cf2caa249654d9d7d9024e",
+    "trueff-shallot/apps/chapel/authoring/inputs/statue-garden/st-bartholomew-exquisite-pain/README.md": "f157c0f81301609aabed49688b9a58f9daa21ca7e69f20857f06ee56ef9f293f"
+  }
+}

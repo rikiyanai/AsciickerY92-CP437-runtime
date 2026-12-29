@@ -38,6 +38,7 @@
 -->
 <html lang="en-us">
   <head>
+    <script src="map-catalog.js?v=__AK_WEB_BUILD_VERSION__"></script>
     <meta charset="utf-8">
 
     <link rel="manifest" href="site.webmanifest?v=20260403b">
@@ -4535,7 +4536,7 @@
                 try {
                   window.__ak_diag = window.__ak_diag || {};
                   window.__ak_diag.loadCallPerfMs = performance.now();
-                  var requestedMap = (new URLSearchParams(location.search || "")).get("map") || "";
+                  var requestedMap = AK_MAPS.selected(location.search).path;
                   if (requestedMap && SetRequestedA3dPath) {
                     console.log("[WEB-MAP] forwarding ?map=" + requestedMap + " to C++ loader");
                     SetRequestedA3dPath(requestedMap);
@@ -6830,6 +6831,23 @@
         }
       }
 
+      window.addEventListener("DOMContentLoaded", function () {
+        var select = document.getElementById("map-choice");
+        var current = AK_MAPS.selected(location.search);
+        AK_MAPS.maps.forEach(function (map) {
+          var option = document.createElement("option");
+          option.value = map.path;
+          option.textContent = map.title + (map.note ? " (" + map.note + ")" : "");
+          option.selected = map.id === current.id;
+          select.appendChild(option);
+        });
+        select.addEventListener("change", function () {
+          var url = new URL(location.href);
+          url.searchParams.set("map", select.value);
+          location.assign(url.href);
+        });
+      });
+
       function StartGame() {
         // FL-810: pre-create AudioContext inside user gesture so it starts in 'running' state.
         // InitAudio() runs later (from Load() -> Main() via WebSocket callback), far outside the
@@ -6967,6 +6985,10 @@
 	    <div id="login-overlay">
 	      <div id="login-card">
 	        <h1>ASCIICKER</h1>
+        <p style="text-align:center;letter-spacing:2px">CP437</p>
+        <label for="map-choice">Map:</label>
+        <select id="map-choice"></select>
+        <a href="map-packs/credits.html" target="_blank" rel="noopener" style="color:#7cf">Map credits</a>
 	        <div id="login-error"></div>
 	        <div id="login-status-inline"></div>
 	        <pre id="login-debug"></pre>
@@ -7603,6 +7625,17 @@ play_ctx -</pre>
           return resolved + '?v=' + encodeURIComponent(version);
         },
         preRun: [ function() {
+          var map = AK_MAPS.selected(location.search);
+          if (map.id !== "moon") {
+            Module.addRunDependency("selected-map");
+            AK_MAPS.install(map.id, FS, window.__akBuildVersion).then(function () {
+              Module.removeRunDependency("selected-map");
+            }).catch(function (error) {
+              console.error("[MAP]", error);
+              var status = document.getElementById("status");
+              if (status) status.textContent = "Map failed to load: " + error.message;
+            });
+          }
           try { FS.mkdir('/data'); } catch(e) {}
           try { FS.mount(IDBFS, {}, '/data'); } catch(e) { console.warn('[IDBFS] mount failed: ' + e); showPlayerWarning('Settings may not persist in private browsing mode or when browser storage is unavailable.'); _idbfsStartupBypass = true; return; }
           FS.syncfs(true, function(e) {

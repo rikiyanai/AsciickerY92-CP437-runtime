@@ -205,7 +205,7 @@ WORKLET_OPTIMIZE="-O3 -fno-exceptions -flto"
 #WORKLET_OPTIMIZE="-g"
 
 emcc $WORKLET_OPTIMIZE $WORKLET_SAFETY \
-    -DWORKLET \
+    -DWORKLET -DEMSCRIPTEN=1 \
     -I. \
     -Iengine \
     engine/audio.cpp \
@@ -215,7 +215,6 @@ emcc $WORKLET_OPTIMIZE $WORKLET_SAFETY \
     -s SINGLE_FILE=1 \
     --pre-js web/audio-pre.js \
     --post-js web/audio-post.js \
-    --no-heap-copy \
     -s FILESYSTEM=1 \
     -s NO_EXIT_RUNTIME=1 \
     -s ALLOW_MEMORY_GROWTH=1 \
@@ -297,7 +296,7 @@ INDEX_AUDIO="-DASCIICKER_DEBUG_SPRITE_SCALE"
 
 # FL-1148: verifier gameplay mutators were intentionally removed from the public WASM export surface.
 _start_spinner "Compiling WASM (this takes ~60s)"
-emcc $INDEX_OPTIMIZE $INDEX_SAFETY $INDEX_AUDIO \
+emcc $INDEX_OPTIMIZE $INDEX_SAFETY $INDEX_AUDIO -DEMSCRIPTEN=1 \
     -I. \
     -Iengine \
     -Iengine/render \
@@ -407,7 +406,7 @@ emcc $INDEX_OPTIMIZE $INDEX_SAFETY $INDEX_AUDIO \
     -o .web/index.html \
     --shell-file web/game_web.html \
     -s EXPORTED_FUNCTIONS='["_malloc","_free","_main","_Load","_SetNetSeed","_SetRequestedA3dPath","_GetAppearanceContractJoinV2Json","_SetAppearanceContractRejectReason","_SetAppearanceContractServerHashes","_Render","_Size","_Keyb","_Mouse","_Touch","_Focus","_GamePad","_Join","_Packet","_SetRespawnItemRefreshBatchMode","_ClientObservationJsonV1","_GameWorldReady","_GameAuthoritativeWorldReady","_GameAuthoritativeWorldReadyMissingMask","_MainMenuWebGameLoadingState","_MainMenuWebProgressState","_GetRenderStageCode","_GetCppAnsiFrameSnapshotJson","_GetActorWearableProofProbeJson","_GetGlyphSidecar","_GetGlyphSidecarW","_GetGlyphSidecarH","_GlyphSidecarTestInject","_FL4131RecordFallbackRenderEvent","_ResetRemoteVisibilityLatches","_WebSocketClientTransportWeb_Reset","_WebSocketClientTransportWeb_OnOpen","_WebSocketClientTransportWeb_OnMessage","_WebSocketClientTransportWeb_OnMessageMeta","_WebSocketClientTransportWeb_OnClose","_WebSocketClientTransportWeb_OnError","_WebSocketClientTransportWeb_OnBackpressure","_Audio","_Sample","_XOgg","_SwitchToScriptProcessorMode","_GetAudioMode","_AudioRestoreForestAmbient","_AudioDebugPlayJump","_AudioDebugStateJson","_akAPI_Call"]' \
-    -s EXPORTED_RUNTIME_METHODS='["ccall", "cwrap", "HEAPU8", "HEAP16"]' \
+    -s EXPORTED_RUNTIME_METHODS='["ccall", "cwrap", "HEAPU8", "HEAP16", "addRunDependency", "removeRunDependency"]' \
     -s ALLOW_MEMORY_GROWTH=1 \
     -s NO_EXIT_RUNTIME=1 \
     -s MINIFY_HTML=0 \
@@ -445,6 +444,8 @@ cp web/site.webmanifest .web/site.webmanifest
 cp web/asciicker.png .web/asciicker.png
 cp web/asciicker.json .web/asciicker.json
 cp web/asciicker.js .web/asciicker.js
+cp web/map-catalog.js .web/map-catalog.js
+"$ASCIICKER_BUILD_PYTHON" scripts/build-map-catalog.py .web/map-packs
 if [ ! -f docs/player-guide.md ]; then
     say_error "ERROR: missing player guide: docs/player-guide.md"
     exit 1
@@ -473,7 +474,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 
 const versionHasher = crypto.createHash('sha256');
-for (const rel of ['.web/index.js', '.web/index.wasm', '.web/index.data']) {
+for (const rel of ['.web/index.js', '.web/index.wasm', '.web/index.data', '.web/map-catalog.js', '.web/map-packs/manifest.json']) {
   versionHasher.update(fs.readFileSync(rel));
 }
 process.stdout.write(versionHasher.digest('hex').slice(0, 16));

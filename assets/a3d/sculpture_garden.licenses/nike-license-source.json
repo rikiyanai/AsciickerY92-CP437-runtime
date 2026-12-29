@@ -1,0 +1,50 @@
+{
+  "name": "Winged Victory of Samothrace",
+  "user": {
+    "uid": "1130abdd15ef4dadae493762bee7f7f9",
+    "username": "cosmowenman",
+    "displayName": "CosmoWenman",
+    "account": "basic",
+    "profileUrl": "https://sketchfab.com/cosmowenman",
+    "avatar": {
+      "uid": "dd25b58bb2954019958cc0f701a9603e",
+      "uri": "https://api.sketchfab.com/v3/avatars/dd25b58bb2954019958cc0f701a9603e",
+      "images": [
+        {
+          "width": 100,
+          "height": 100,
+          "size": 2783,
+          "url": "https://media.sketchfab.com/avatars/dd25b58bb2954019958cc0f701a9603e/9eb44cef018c4ee599b309f48a01ff0a.jpeg"
+        },
+        {
+          "width": 90,
+          "height": 90,
+          "size": 2381,
+          "url": "https://media.sketchfab.com/avatars/dd25b58bb2954019958cc0f701a9603e/b52b9b8cfced4efdae538d55221affb1.jpeg"
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "size": 1106,
+          "url": "https://media.sketchfab.com/avatars/dd25b58bb2954019958cc0f701a9603e/576d8280fc4d49f2bd8f0b0ada715038.jpeg"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "size": 733,
+          "url": "https://media.sketchfab.com/avatars/dd25b58bb2954019958cc0f701a9603e/b90cffcfff1a4a71ad0aa6cda4acb022.jpeg"
+        }
+      ]
+    },
+    "uri": "https://api.sketchfab.com/v3/users/1130abdd15ef4dadae493762bee7f7f9"
+  },
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "uri": "https://api.sketchfab.com/v3/models/4edd6459f2834e7ab0b395e71cee2513"
+}

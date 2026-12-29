@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include "game.h"
+#include "minimap_controls.h"
 #include "game_utility.h"
 #include "game_combat_client.h"
 #include "network_ingest.h"
@@ -1881,7 +1882,7 @@ void Game::Render(uint64_t _stamp, AnsiCell* ptr, int width, int height)
 	if (ObserveRenderEnabled())
 		stamp_for_render = 0;
 
-	::Render(renderer, stamp_for_render, terrain, world, render_water, 1.0f, render_yaw, render_cam_pos, render_lt,
+	::Render(renderer, stamp_for_render, terrain, world, render_water, camera.zoom, render_yaw, render_cam_pos, render_lt,
 		width, height, ptr, nullptr, render_ss, render_perspective, &render_fi, &render_report);
 	g_web_render_core_world_duration_us =
 		(uint32_t)(a3dGetTime() - core_world_begin_us);
@@ -1906,6 +1907,11 @@ void Game::Render(uint64_t _stamp, AnsiCell* ptr, int width, int height)
 		}
 
 		bool render_runtime_minimap = ui.show_minimap && !ui.show_inventory && !ui.main_menu;
+		if (!ui.show_minimap && !ui.show_inventory && !ui.main_menu && ui.menu_depth < 0)
+		{
+			const MinimapBounds map_tab = RuntimeMinimapBounds(width, height, false);
+			if (map_tab.w) DrawMiniText(ptr, width, height, map_tab.x, map_tab.y + 1, "[ MAP ]", 0x0F, 0x00, map_tab.w);
+		}
 		if (render_runtime_minimap)
 		{
 			uint64_t minimap_begin_us = a3dGetTime();

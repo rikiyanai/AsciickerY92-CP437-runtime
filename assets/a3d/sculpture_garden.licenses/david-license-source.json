@@ -1,0 +1,165 @@
+{
+  "created": "2023-12-28T18:47:58.430033+00:00",
+  "modified": "2026-05-27T18:18:53.363877+00:00",
+  "id": 10328768,
+  "conceptrecid": "10328767",
+  "doi": "10.5281/zenodo.10328768",
+  "conceptdoi": "10.5281/zenodo.10328767",
+  "doi_url": "https://doi.org/10.5281/zenodo.10328768",
+  "metadata": {
+    "title": "David",
+    "doi": "10.5281/zenodo.10328768",
+    "publication_date": "2017-07-06",
+    "description": "David di Michelangelo\n\nVisualSFM + Lightwave\n\nSource: Objaverse 1.0 / Sketchfab",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Maxider",
+        "affiliation": "none"
+      }
+    ],
+    "resource_type": {
+      "title": "Dataset",
+      "type": "dataset"
+    },
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "communities": [
+      {
+        "id": "3dbigdataspace"
+      }
+    ],
+    "relations": {
+      "version": [
+        {
+          "index": 0,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "10328767"
+          }
+        }
+      ]
+    }
+  },
+  "title": "David",
+  "links": {
+    "self": "https://zenodo.org/api/records/10328768",
+    "self_html": "https://zenodo.org/records/10328768",
+    "preview_html": "https://zenodo.org/records/10328768?preview=1",
+    "doi": "https://doi.org/10.5281/zenodo.10328768",
+    "self_doi": "https://doi.org/10.5281/zenodo.10328768",
+    "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.10328768",
+    "reserve_doi": "https://zenodo.org/api/records/10328768/draft/pids/doi",
+    "parent": "https://zenodo.org/api/records/10328767",
+    "parent_html": "https://zenodo.org/records/10328767",
+    "parent_doi": "https://doi.org/10.5281/zenodo.10328767",
+    "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.10328767",
+    "self_iiif_manifest": "https://zenodo.org/api/iiif/record:10328768/manifest",
+    "self_iiif_sequence": "https://zenodo.org/api/iiif/record:10328768/sequence/default",
+    "files": "https://zenodo.org/api/records/10328768/files",
+    "media_files": "https://zenodo.org/api/records/10328768/media-files",
+    "thumbnails": {
+      "10": "https://zenodo.org/api/iiif/record:10328768:thumb0.jpeg/full/%5E10,/0/default.jpg",
+      "50": "https://zenodo.org/api/iiif/record:10328768:thumb0.jpeg/full/%5E50,/0/default.jpg",
+      "100": "https://zenodo.org/api/iiif/record:10328768:thumb0.jpeg/full/%5E100,/0/default.jpg",
+      "250": "https://zenodo.org/api/iiif/record:10328768:thumb0.jpeg/full/%5E250,/0/default.jpg",
+      "750": "https://zenodo.org/api/iiif/record:10328768:thumb0.jpeg/full/%5E750,/0/default.jpg",
+      "1200": "https://zenodo.org/api/iiif/record:10328768:thumb0.jpeg/full/%5E1200,/0/default.jpg"
+    },
+    "latest": "https://zenodo.org/api/records/10328768/versions/latest",
+    "latest_html": "https://zenodo.org/records/10328768/latest",
+    "versions": "https://zenodo.org/api/records/10328768/versions",
+    "draft": "https://zenodo.org/api/records/10328768/draft",
+    "access_links": "https://zenodo.org/api/records/10328768/access/links",
+    "access_grants": "https://zenodo.org/api/records/10328768/access/grants",
+    "access_users": "https://zenodo.org/api/records/10328768/access/users",
+    "access_request": "https://zenodo.org/api/records/10328768/access/request",
+    "access": "https://zenodo.org/api/records/10328768/access",
+    "communities": "https://zenodo.org/api/records/10328768/communities",
+    "communities-suggestions": "https://zenodo.org/api/records/10328768/communities-suggestions",
+    "request_deletion": "https://zenodo.org/api/records/10328768/request-deletion",
+    "file_modification": "https://zenodo.org/api/records/10328768/file-modification",
+    "quota_increase": "https://zenodo.org/api/records/10328768/quota-increase",
+    "requests": "https://zenodo.org/api/records/10328768/requests"
+  },
+  "updated": "2026-05-27T18:18:53.363877+00:00",
+  "recid": "10328768",
+  "revision": 9,
+  "files": [
+    {
+      "id": "a36f8810-2918-4906-a5b4-951c389a21d6",
+      "key": "5542530639a044c4b414ea463af72435.glb",
+      "size": 8283240,
+      "checksum": "md5:e3748339fba3b6fa6162244eac3b81b8",
+      "links": {
+        "self": "https://zenodo.org/api/records/10328768/files/5542530639a044c4b414ea463af72435.glb/content"
+      }
+    },
+    {
+      "id": "958f7ab5-6177-4e46-ba85-67acb0ef844d",
+      "key": "thumb0.jpeg",
+      "size": 136013,
+      "checksum": "md5:136c214044d51c3d34b9df10758e2e68",
+      "links": {
+        "self": "https://zenodo.org/api/records/10328768/files/thumb0.jpeg/content"
+      }
+    },
+    {
+      "id": "cfc38ac6-1199-4327-82f5-9bd22ad48f47",
+      "key": "thumb2.jpeg",
+      "size": 24992,
+      "checksum": "md5:1b574b08964396c2a5c4e7e4e020edf4",
+      "links": {
+        "self": "https://zenodo.org/api/records/10328768/files/thumb2.jpeg/content"
+      }
+    },
+    {
+      "id": "7fe0184b-47a7-420c-ac8e-37b3dcc33c6d",
+      "key": "thumb4.jpeg",
+      "size": 1151,
+      "checksum": "md5:4d5317801fd484eb8f5ebfefa0fa2ba6",
+      "links": {
+        "self": "https://zenodo.org/api/records/10328768/files/thumb4.jpeg/content"
+      }
+    },
+    {
+      "id": "6f6b7962-a05b-4cf2-ac5a-415520d99356",
+      "key": "thumb3.jpeg",
+      "size": 5056,
+      "checksum": "md5:07166d86ff5158d1f13ef362c2a84fcf",
+      "links": {
+        "self": "https://zenodo.org/api/records/10328768/files/thumb3.jpeg/content"
+      }
+    },
+    {
+      "id": "0b3e5312-f007-47a5-a430-6db189918589",
+      "key": "thumb1.jpeg",
+      "size": 45677,
+      "checksum": "md5:18e22e43b58d140f8eb6b98cd50ef6e0",
+      "links": {
+        "self": "https://zenodo.org/api/records/10328768/files/thumb1.jpeg/content"
+      }
+    }
+  ],
+  "swh": {},
+  "owners": [
+    {
+      "id": "1197195"
+    }
+  ],
+  "status": "published",
+  "stats": {
+    "downloads": 88,
+    "unique_downloads": 87,
+    "views": 115,
+    "unique_views": 114,
+    "version_downloads": 88,
+    "version_unique_downloads": 87,
+    "version_unique_views": 114,
+    "version_views": 115
+  },
+  "state": "done",
+  "submitted": true
+}

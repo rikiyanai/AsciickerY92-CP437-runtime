@@ -5,6 +5,7 @@
 // SEE ALSO: minimap_renderer.h, game.h, world.h
 
 #include "minimap_renderer.h"
+#include "../minimap_controls.h"
 #include "render_frame_input.h"
 #include "render_frame_report.h"
 #include "render.h"
@@ -410,10 +411,12 @@ void MinimapRenderer::Render(
     const RenderFrameInput* frame_input,
     RenderFrameReport* out_report)
 {
+    const MinimapBounds bounds = RuntimeMinimapBounds(width, height, true);
+    if (!bounds.w) return;
     const int MAP_INFO_LINES = 2;
-    const int MAP_W = 32;
-    const int MAP_H = 16;
-    const int MAP_X = width - MAP_W - 1;
+    const int MAP_W = MINIMAP_CELLS_W;
+    const int MAP_H = MINIMAP_CELLS_H;
+    const int MAP_X = bounds.x + 1;
     const int MAP_Y = 1 + MAP_INFO_LINES;
     // FL-1146/FL-3690: the SBU/SAC corrected spawn can be several hundred
     // world units from the nearest named building marker. The old 16-unit

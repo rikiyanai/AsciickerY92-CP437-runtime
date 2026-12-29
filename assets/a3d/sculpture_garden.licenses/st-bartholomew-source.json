@@ -1,0 +1,67 @@
+{
+  "asset": "st-bartholomew-exquisite-pain",
+  "subject": "Anatomical St Bartholomew / Exquisite Pain statue with hanging skin and giant scissors",
+  "geometry": "st-bartholomew-exquisite-pain-geometry.npz",
+  "sha256": "a73a8d09f65b182a68d6a094d97bd1ffc889d45aba387e255f540b7717091324",
+  "vertices": 221827,
+  "triangles": 393821,
+  "coordinate_system": {
+    "up": "+Y",
+    "front": "+Z",
+    "units": "metres"
+  },
+  "parts": [
+    {
+      "name": "st_bartholomew_base",
+      "vertex_start": 0,
+      "vertex_count": 1794,
+      "face_start": 0,
+      "face_count": 2044
+    },
+    {
+      "name": "st_bartholomew_figure",
+      "vertex_start": 1794,
+      "vertex_count": 185296,
+      "face_start": 2044,
+      "face_count": 322517
+    },
+    {
+      "name": "st_bartholomew_giant_scissors",
+      "vertex_start": 187090,
+      "vertex_count": 2187,
+      "face_start": 324561,
+      "face_count": 4220
+    },
+    {
+      "name": "st_bartholomew_hanging_skin",
+      "vertex_start": 189277,
+      "vertex_count": 32550,
+      "face_start": 328781,
+      "face_count": 65040
+    }
+  ],
+  "bounds": [
+    [
+      -0.9300000071525574,
+      0.0,
+      -0.7049999833106995
+    ],
+    [
+      0.6904935836791992,
+      2.1400129795074463,
+      0.6550000309944153
+    ]
+  ],
+  "materials": "No colors, materials, gold finish, textures, lighting or studio are included.",
+  "source": "https://github.com/Charleeh/ecorche",
+  "source_glb_sha256": "9744d3dffced835961104447d23a781ad469588289ce322d84d000e0d498326c",
+  "license": "CC-BY-SA-4.0",
+  "changes": [
+    "Educational atlas anatomy reposed to statue reference photographs",
+    "Head turn and finger curling",
+    "Polygon reduction",
+    "Custom hanging skin, giant scissors, grip pads and base",
+    "Converted to repository Y-up/front +Z geometry-only NPZ"
+  ],
+  "placement_status": "Planned near middle of left sculpture garden in tamanegi; not instantiated in runtime by this intake."
+}

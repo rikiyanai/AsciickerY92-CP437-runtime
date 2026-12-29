@@ -1,7 +1,9 @@
 # Asciicker Player Guide
 
 A browser-based multiplayer game rendered in CP437/ASCII style. Connect via the
-game URL, enter your name, and click **Start**.
+game URL, choose Moon (the Y8 demo), SBU campus, Numabe or Sculpture Garden,
+enter your name, and click **Start**. The public demo runs its single-player
+server in the page; each map downloads only when selected.
 
 ---
 
@@ -43,6 +45,12 @@ game URL, enter your name, and click **Start**.
 |-----|--------|
 | Ctrl + / Ctrl - | Zoom font in / out (browser-level cell sizing) |
 | F | Toggle fly mode |
+
+The in-game **View** menu has **Zoom in** and **Zoom out** controls for the
+world camera, independently of the font size. **Perspective** enables real
+depth projection and is on for new settings; existing saved settings are kept.
+On touch screens, swipe left across the minimap to collapse it. Tap **[ MAP ]**
+to reopen it. A minimap drag does not steer the player.
 
 ### Misc
 

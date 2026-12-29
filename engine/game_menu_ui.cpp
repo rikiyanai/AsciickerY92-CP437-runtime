@@ -83,7 +83,8 @@ void menu_zoomin(MenuIO* io)
 {
 	(void)io;
 	#ifndef SERVER
-	NextGLFont();
+	io->close_game->camera.zoom *= 1.1f;
+	if (io->close_game->camera.zoom > 5.0f) io->close_game->camera.zoom = 5.0f;
 	#endif // TODO: [Backlog Ref] #endif
 }
 
@@ -92,7 +93,8 @@ void menu_zoomout(MenuIO* io)
 {
 	(void)io;
 	#ifndef SERVER
-	PrevGLFont();
+	io->close_game->camera.zoom /= 1.1f;
+	if (io->close_game->camera.zoom < 0.2f) io->close_game->camera.zoom = 0.2f;
 	#endif // TODO: [Backlog Ref] #endif
 }
 
