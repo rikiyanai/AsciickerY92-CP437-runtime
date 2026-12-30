@@ -1,5 +1,5 @@
 {
-  "custom_source_contract_sha256": "91160ba2493f7d58e7f87cfa3d11f4a6deca1f59e56da13b968e1ee19568d040",
+  "custom_source_contract_sha256": "f28b141c25095d1b6471cb666d619fc5f6df828690f30d8981f3df3e745fafe4",
   "pinned_upstream_commit": "8ff75d0c5a8d2745a8ad6a8a841dd31a46e81635",
   "row_count": 253,
   "rows": [
@@ -8297,7 +8297,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0000_p605_m0_h0_c0_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0000.xp",
       "source_xp_id": "ski-0000"
@@ -8340,7 +8340,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0010_p605_m0_h0_c0_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0010.xp",
       "source_xp_id": "ski-0010"
@@ -8383,7 +8383,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0001_p605_m0_h0_c0_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0001.xp",
       "source_xp_id": "ski-0001"
@@ -8426,7 +8426,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0011_p605_m0_h0_c0_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0011.xp",
       "source_xp_id": "ski-0011"
@@ -8469,7 +8469,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0002_p605_m0_h0_c0_w417_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0002.xp",
       "source_xp_id": "ski-0002"
@@ -8512,7 +8512,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0012_p605_m0_h0_c0_w417_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0012.xp",
       "source_xp_id": "ski-0012"
@@ -8555,7 +8555,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1000_p605_m0_h0_c411_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1000.xp",
       "source_xp_id": "ski-1000"
@@ -8598,7 +8598,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1010_p605_m0_h0_c411_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1010.xp",
       "source_xp_id": "ski-1010"
@@ -8641,7 +8641,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1001_p605_m0_h0_c411_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1001.xp",
       "source_xp_id": "ski-1001"
@@ -8684,7 +8684,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1011_p605_m0_h0_c411_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1011.xp",
       "source_xp_id": "ski-1011"
@@ -8727,7 +8727,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1002_p605_m0_h0_c411_w417_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1002.xp",
       "source_xp_id": "ski-1002"
@@ -8770,7 +8770,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1012_p605_m0_h0_c411_w417_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1012.xp",
       "source_xp_id": "ski-1012"
@@ -8813,7 +8813,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0100_p605_m0_h410_c0_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0100.xp",
       "source_xp_id": "ski-0100"
@@ -8856,7 +8856,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0110_p605_m0_h410_c0_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0110.xp",
       "source_xp_id": "ski-0110"
@@ -8899,7 +8899,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0101_p605_m0_h410_c0_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0101.xp",
       "source_xp_id": "ski-0101"
@@ -8942,7 +8942,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0111_p605_m0_h410_c0_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0111.xp",
       "source_xp_id": "ski-0111"
@@ -8985,7 +8985,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0102_p605_m0_h410_c0_w417_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0102.xp",
       "source_xp_id": "ski-0102"
@@ -9028,7 +9028,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_0112_p605_m0_h410_c0_w417_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0112.xp",
       "source_xp_id": "ski-0112"
@@ -9071,7 +9071,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1100_p605_m0_h410_c411_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1100.xp",
       "source_xp_id": "ski-1100"
@@ -9114,7 +9114,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1110_p605_m0_h410_c411_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1110.xp",
       "source_xp_id": "ski-1110"
@@ -9157,7 +9157,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1101_p605_m0_h410_c411_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1101.xp",
       "source_xp_id": "ski-1101"
@@ -9200,7 +9200,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1111_p605_m0_h410_c411_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1111.xp",
       "source_xp_id": "ski-1111"
@@ -9243,7 +9243,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1102_p605_m0_h410_c411_w417_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1102.xp",
       "source_xp_id": "ski-1102"
@@ -9286,7 +9286,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_1112_p605_m0_h410_c411_w417_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1112.xp",
       "source_xp_id": "ski-1112"
@@ -9329,7 +9329,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0000_p606_m0_h0_c0_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0000.xp",
       "source_xp_id": "ski-0000"
@@ -9372,7 +9372,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0010_p606_m0_h0_c0_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0010.xp",
       "source_xp_id": "ski-0010"
@@ -9415,7 +9415,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_0001_p606_m0_h0_c0_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-0001.xp",
       "source_xp_id": "ski-attack-0001"
@@ -9458,7 +9458,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_0011_p606_m0_h0_c0_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-0011.xp",
       "source_xp_id": "ski-attack-0011"
@@ -9501,7 +9501,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1000_p606_m0_h0_c411_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1000.xp",
       "source_xp_id": "ski-1000"
@@ -9544,7 +9544,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1010_p606_m0_h0_c411_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1010.xp",
       "source_xp_id": "ski-1010"
@@ -9587,7 +9587,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_1001_p606_m0_h0_c411_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-1001.xp",
       "source_xp_id": "ski-attack-1001"
@@ -9630,7 +9630,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_1011_p606_m0_h0_c411_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-1011.xp",
       "source_xp_id": "ski-attack-1011"
@@ -9673,7 +9673,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0100_p606_m0_h410_c0_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0100.xp",
       "source_xp_id": "ski-0100"
@@ -9716,7 +9716,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_0110_p606_m0_h410_c0_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-0110.xp",
       "source_xp_id": "ski-0110"
@@ -9759,7 +9759,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_0101_p606_m0_h410_c0_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-0101.xp",
       "source_xp_id": "ski-attack-0101"
@@ -9802,7 +9802,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_0111_p606_m0_h410_c0_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-0111.xp",
       "source_xp_id": "ski-attack-0111"
@@ -9845,7 +9845,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1100_p606_m0_h410_c411_w0_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1100.xp",
       "source_xp_id": "ski-1100"
@@ -9888,7 +9888,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "ski_1110_p606_m0_h410_c411_w0_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-1110.xp",
       "source_xp_id": "ski-1110"
@@ -9931,7 +9931,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_1101_p606_m0_h410_c411_w409_s0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-1101.xp",
       "source_xp_id": "ski-attack-1101"
@@ -9974,7 +9974,7 @@
         "weapon_style_id": 500
       },
       "profile_id": "ski_attack_1111_p606_m0_h410_c411_w409_s402",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-attack-1111.xp",
       "source_xp_id": "ski-attack-1111"
@@ -10146,7 +10146,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "wallace_p605_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-wallace.xp",
       "source_xp_id": "ski-wallace"
@@ -10189,7 +10189,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "wallace_p606_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-wallace.xp",
       "source_xp_id": "ski-wallace"
@@ -10404,7 +10404,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "grandma_p605_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-grandma.xp",
       "source_xp_id": "ski-grandma"
@@ -10447,7 +10447,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "grandma_p606_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-grandma.xp",
       "source_xp_id": "ski-grandma"
@@ -10619,7 +10619,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "dracula_p605_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-dracula.xp",
       "source_xp_id": "ski-dracula"
@@ -10662,7 +10662,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "dracula_p606_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-dracula.xp",
       "source_xp_id": "ski-dracula"
@@ -10834,7 +10834,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "witch_p605_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-witch.xp",
       "source_xp_id": "ski-witch"
@@ -10877,7 +10877,7 @@
         "weapon_style_id": 0
       },
       "profile_id": "witch_p606_m0",
-      "source_commit": "uncommitted-2026-12-30",
+      "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "source_contract_kind": "custom",
       "source_xp": "assets/sprites/ski-witch.xp",
       "source_xp_id": "ski-witch"

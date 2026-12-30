@@ -5,12 +5,12 @@
 
 #include "actor_visual_profile.h"
 
-static constexpr const char* ACTOR_VISUAL_PROFILE_COMPILED_TABLE_SHA256 = "bc3d328dcea7c2b294537346392ad807fbe065839649f9bcfa415fe6d6ae43d0";
-static constexpr const char* ACTOR_VISUAL_PROFILE_SOURCE_SHA256 = "cbea8fcf6984405b9649144ea32e665c1b0a9aa095e866c65b19f8d9677b3abf";
+static constexpr const char* ACTOR_VISUAL_PROFILE_COMPILED_TABLE_SHA256 = "15659dbd49d25b87dd878b941fb43378ed75171158140d1064a410d8429d6479";
+static constexpr const char* ACTOR_VISUAL_PROFILE_SOURCE_SHA256 = "a656c322769f5e7d20f8f9cd59eee8c4c6e8d31198a4cd0e8916d28af1dd3ebf";
 static constexpr const char* ACTOR_VISUAL_PROFILE_IDS_SHA256 = "84071d1c698785e3b4fdba34baa42239ce322834536c0703164626a7f1726a85";
 static constexpr const char* ACTOR_VISUAL_PROFILE_SOURCE_XPS_SHA256 = "90a08ce6bc973c4ebddcd2cbfc884785525f49f0e7ed7880c79dd38019ad0000";
 static constexpr const char* ACTOR_VISUAL_PROFILE_SERVER_REACHABILITY_ARTIFACT_SHA256 = "f21f85b1b7bab600c782cc2c49c6803e183793465c9f65f9ae8ecf3327e29aa0";
-static constexpr const char* ACTOR_VISUAL_PROFILE_SOURCE_BINDINGS_SHA256 = "b4385f54480b1c603618fe5b6473cb0c21c2462351312593ab286d395f42d006";
+static constexpr const char* ACTOR_VISUAL_PROFILE_SOURCE_BINDINGS_SHA256 = "05e4a9e9e17b0b41c2a7b9309ab0d5ba1fb079e964c35be59e998e1a94a33974";
 static constexpr const char* ACTOR_VISUAL_PROFILE_SEMANTIC_MASKS_SHA256 = "all_visible";
 static constexpr const char* ACTOR_VISUAL_PROFILE_CANVAS_CELL_MASKS_SHA256 = "all_visible";
 static constexpr const char* ACTOR_VISUAL_PROFILE_CELL_PARTITION_DECISIONS_SHA256 = "5b8f4f51886b5372887fb1535bab569140bfb7b5c53a328ae33f2a7b61b21e36";
@@ -634,7 +634,7 @@ static constexpr CompiledActorVisualTableHeader kCompiledActorVisualTableHeader 
     "1d5836414a9950be43ba825270a84db9c17d3cb7801ae3f600a12a57fffb3be7",
     "server_reachability_scope:b18f0823d6b7f04b",
     "acee99387f8b1cb0d11e8392aa12ca0f7541dbd022c8f06925af3f166207c39d",
-    "bc3d328dcea7c2b294537346392ad807fbe065839649f9bcfa415fe6d6ae43d0",
+    "15659dbd49d25b87dd878b941fb43378ed75171158140d1064a410d8429d6479",
     "local",
     "server-reachability-upstream-resolver",
 };
