@@ -3,6 +3,8 @@
 #include "authoritative_item_command_surface.h"
 #include "actor_visual_profile_runtime.h"
 #include "game.h"
+#include "minimap_controls.h"
+#include "ski_controls.h"
 
 void ResetAuthoritativeWorldItemPickupStripState(Game* game)
 {
@@ -112,6 +114,16 @@ void RenderAuthoritativeWorldItemPickupStrip(
 	int items_x = scene_shift/2 + (width - (items_width + items - 1)) / 2;
 	int items_y = height / 2 - 2;
 	items_y -= (items_y - max_height) / 2;
+	// The lower edge of the strip must clear the map and ski controls, even on
+	// the first touch. Use the same cell coordinates for drawing and hit tests.
+	const MinimapBounds map = RuntimeMinimapBounds(width, height, game->ui.show_minimap);
+	const SkiButtonBounds ski = SkiButton(width, height);
+	int floor_row = map.y + map.h;
+	if (ski.y + ski.h > floor_row) floor_row = ski.y + ski.h;
+	const int above = floor_row + max_height + 2;
+	if (items_y < above && above < height / 2 - 2)
+		items_y = above;
+
 
 	if (items)
 	{
@@ -174,6 +186,21 @@ void RenderAuthoritativeWorldItemPickupStrip(
 			else
 			{
 				ac->bk = AverageGlyph(ac, 0xF); ac->fg = black; ac->gl = 196;
+			}
+		}
+
+		// Tells a standing block of the solo demo from one of the same kind that lies around.
+		if (pickup_row->placed && pickup_row->state && max_height > 1 &&
+			(pickup_row->state->v2_state_flags & APPEARANCE_ITEM_STATE_SOLO_BLOCK))
+		{
+			static const char label[] = "PLACED";
+			const int x0 = items_x + frame2d->width / 2 - 3;
+			for (int k = 0; label[k]; k++)
+			{
+				if (x0 + k < 0 || x0 + k >= width)
+					continue;
+				AnsiCell* ac = ptr + x0 + k + items_y * width;
+				ac->bk = black; ac->fg = yellow; ac->gl = label[k];
 			}
 		}
 

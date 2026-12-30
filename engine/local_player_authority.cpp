@@ -400,6 +400,7 @@ void PrepareLocalMovementStepIO(InputState& input, LocalPlayerState& player,
 	// Phase 5: Finalize — API merge, mount clamp, yaw integration, snap
 	FinalizeIO(input, player, debug, _stamp, stamp,
 		is_server_session, contact.torque_handled, io);
+	io->ski = session.ski_mode;
 }
 
 MpMoveSendLifecycleResult SendLocalNetworkUpdates(

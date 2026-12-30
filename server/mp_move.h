@@ -178,7 +178,7 @@ bool MpMoveApplySnapshot(MpMoveState* state, Physics* phys,
 	float water_level, MpMoveApplyResult* out);
 bool MpMoveBuildQuantizedInput(MpMoveQuantizedInput* out, const PhysicsIO* io,
 	bool attack, uint8_t mount);
-uint8_t MpMovePackFlags(bool jump, bool fly, bool attack, uint8_t mount);
+uint8_t MpMovePackFlags(bool jump, bool fly, bool attack, uint8_t mount, bool ski);
 uint8_t MpMoveFlagsMount(uint8_t flags);
 void MpMovePackReqInputMove(STRUCT_REQ_INPUT_MOVE* req, const MpMoveQuantizedInput* input, uint16_t seq);
 void MpMoveCaptureSentCommand(MpMoveState* state, uint64_t stamp, uint16_t seq,

@@ -1,4 +1,5 @@
 #include "mp_move.h"
+#include "mp_ski.h"
 
 #include <algorithm>
 #include <math.h>
@@ -102,6 +103,7 @@ static bool MpMoveDiagAdvanceQuantized(
 	step_input.yaw = (float)input->yaw100 / 100.0f;
 	step_input.jump = (input->flags & (1u << 0)) != 0;
 	step_input.fly = (input->flags & (1u << 1)) != 0;
+	step_input.ski = (input->flags & MP_MOVE_FLAG_SKI) != 0;
 
 	uint8_t mount = MpMoveFlagsMount(input->flags);
 	uint64_t logical_stamp = stamp;
@@ -613,11 +615,11 @@ bool MpMoveBuildQuantizedInput(MpMoveQuantizedInput* out, const PhysicsIO* io,
 	out->move_y = MpMoveQuantizeMove(io->y_force);
 	out->move_z = MpMoveQuantizeMove(io->z_force);
 	out->yaw100 = MpMoveQuantizeYaw100(io->yaw);
-	out->flags = MpMovePackFlags(io->jump, io->fly, attack, mount);
+	out->flags = MpMovePackFlags(io->jump, io->fly, attack, mount, io->ski);
 	return true;
 }
 
-uint8_t MpMovePackFlags(bool jump, bool fly, bool attack, uint8_t mount)
+uint8_t MpMovePackFlags(bool jump, bool fly, bool attack, uint8_t mount, bool ski)
 {
 	uint8_t flags = 0;
 	if (jump)
@@ -627,6 +629,8 @@ uint8_t MpMovePackFlags(bool jump, bool fly, bool attack, uint8_t mount)
 	if (attack)
 		flags |= 1u << 2;
 	flags |= (uint8_t)((mount & 0x03u) << 3);
+	if (ski)
+		flags |= MP_MOVE_FLAG_SKI;
 	return flags;
 }
 

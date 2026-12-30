@@ -95,6 +95,7 @@
 #include "solo_web.h"
 #ifdef ASCIICKER_SOLO_WEB
 #include "solo_map_spawn.h"
+#include "solo_blocks.h"
 #endif
 
 #if defined(__linux__) || defined(__APPLE__)
@@ -589,6 +590,7 @@ int main(int argc, char* argv[])
 #ifdef ASCIICKER_SOLO_WEB
     // Used only if the loaded map has no player start; explicit overrides remain intact.
     SoloSetMapSpawnDefaults(map_path);
+    SoloSetMapBlockDefaults(map_path);
 #endif
 
 	// ── Initialize authoritative server state ─────────────────────

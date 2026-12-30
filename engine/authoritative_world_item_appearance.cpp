@@ -15,6 +15,9 @@
 // mirrors can still false-green stand-on unless server mp_step support settles
 // near the block top.
 #include "server/protocol/protocol_common.h"
+#include "server/placed_block_rules.h"
+#include "server/terrain_height_sample.h"
+#include "server/mp_step.h"
 
 extern int g_web_render_stage_code;
 extern char base_path[];
@@ -245,6 +248,55 @@ static uint8_t EvaluateHeldPreviewPlacementValidity(
 	return PREVIEW_PLACEMENT_REASON_OK;
 }
 
+static bool ClientStandingBlock(const ::AuthoritativeItemState* ai, PlacedBlock* out)
+{
+	const uint16_t standing = APPEARANCE_ITEM_STATE_PLACED | APPEARANCE_ITEM_STATE_COLLIDABLE;
+	if (!ai->valid || ai->owner_id != 0xffff || (ai->v2_state_flags & standing) != standing)
+		return false;
+	PlacedBlock block = {};
+	block.item_id = ai->item_id;
+	block.shape = FindPlacedBlockShape(ai->item_definition_id);
+	memcpy(block.pos, ai->pos, sizeof(block.pos));
+	block.turn = PlacedBlockTurnFromStateFlags(ai->v2_state_flags);
+	*out = block;
+	return block.shape != 0;
+}
+
+// Where the solo server will put the block in the player's hands. False if there is no room.
+static bool FindSoloBlockPreview(const Game* game, const ::AuthoritativeItemState* held, PlacedBlock* out)
+{
+	static const float WATER_LEVEL = 55.0f; // SVR_WATER_LEVEL
+	const int max_items = AuthoritativeItemServerState::MAX_AUTHORITATIVE_ITEMS;
+	PlacedBlock blocks[max_items];
+	int block_count = 0;
+	for (int i = 0; i < max_items; i++)
+	{
+		if (ClientStandingBlock(&server->authority.auth_item.items[i], &blocks[block_count]))
+			block_count++;
+	}
+	const ServerSnapshotNpcRepository& npcs = server->authority.npc_repo;
+	const int max_npcs = (int)(sizeof(npcs.npcs) / sizeof(npcs.npcs[0]));
+	PlacedBlockBody bodies[1 + sizeof(npcs.npcs) / sizeof(npcs.npcs[0])];
+	int body_count = 0;
+	const float radius = MpStepWorldRadiusForMount((uint8_t)game->player.mount_state);
+	memcpy(bodies[0].pos, game->player.pos, sizeof(bodies[0].pos));
+	bodies[body_count++].radius = radius;
+	for (int i = 0; i < (int)npcs.npc_count && i < max_npcs; i++)
+	{
+		const ServerSnapshotNpcRepository::SnapshotNpcState& npc = npcs.npcs[i];
+		if ((npc.state_flags & SNAPSHOT_STATE_ALIVE) == 0 || npc.hp <= 0)
+			continue;
+		memcpy(bodies[body_count].pos, npc.pos, sizeof(bodies[0].pos));
+		bodies[body_count++].radius = MpStepWorldRadiusForMount(npc.mount_state);
+	}
+	const auto ground = [](float x, float y, float fallback) {
+		return SampleTerrainHeight(terrain, x, y, fallback, WATER_LEVEL);
+	};
+	return PlacedBlockFindPlace(FindPlacedBlockShape(held->item_definition_id), held->item_id,
+		game->player.pos, radius, game->player.dir, 0.0f,
+		blocks, block_count, bodies, body_count, ground, out);
+}
+
 static uint16_t HashWorldSpritePath16(const char* path)
 {
 	uint32_t hash = 2166136261u;
@@ -314,9 +366,9 @@ static void DeleteAuthoritativeWorldItemSpriteInst(
 // post stage. This Inst's purpose is visible RENDER; collision still
 // lives in ServerWorldEntityRegistry + mp_step CollisionBox/SupportSurface.
 //
-// Geometry contract: the AKM cube has local x,y in [-1,1] and z in [0,1].
-// TM scales to (half_extent, half_extent, height) and translates to the
-// authoritative item position so the visible mesh top equals support_top
+// Geometry contract: the AKM mesh has local x,y in [-1,1] and z in [0,1].
+// TM scales to (half_extent, half_extent, height), turns by quarters and
+// translates to the authoritative item position so the visible mesh top equals support_top
 // equals collision_top equals visual_top per the existing recorder
 // geometry-contract gate (lines 728+).
 static void SyncAuthoritativePlacedBlockMeshInst(
@@ -324,10 +376,13 @@ static void SyncAuthoritativePlacedBlockMeshInst(
 	AuthoritativeItemServerState::ItemVisual* vis,
 	const ::AuthoritativeItemState* ai,
 	const AppearanceCatalogItemDef* catalog_item,
-	bool render_as_mesh)
+	bool render_as_mesh,
+	bool is_preview)
 {
 	if (!vis)
 		return;
+	// A preview moves with the player: outside of the tree nothing has to be rebuilt for it.
+	const int inst_flags = INST_VISIBLE | INST_VOLATILE | (is_preview ? 0 : INST_USE_TREE);
 	if (!render_as_mesh || !world || !ai || !catalog_item ||
 		!catalog_item->world_mesh_path || !catalog_item->world_mesh_path[0])
 	{
@@ -340,29 +395,24 @@ static void SyncAuthoritativePlacedBlockMeshInst(
 		return;
 	}
 
-	if (vis->mesh_inst && GetInstWorld(vis->mesh_inst) != world)
+	if (vis->mesh_inst && (GetInstWorld(vis->mesh_inst) != world ||
+		(GetInstFlags(vis->mesh_inst) & INST_USE_TREE) != (inst_flags & INST_USE_TREE)))
 	{
 		DeleteInst(vis->mesh_inst);
 		vis->mesh_inst = 0;
 	}
 
-	const double half = catalog_item->collision_radius_units > 0.0f
-		? (double)catalog_item->collision_radius_units : 1.0;
-	const double height = catalog_item->collision_height_units > 0.0f
-		? (double)catalog_item->collision_height_units : 2.0;
-	double tm[16] = {0};
-	tm[0]  = half;
-	tm[5]  = half;
-	tm[10] = height;
-	tm[15] = 1.0;
-	tm[12] = (double)ai->pos[0];
-	tm[13] = (double)ai->pos[1];
-	tm[14] = (double)ai->pos[2];
+	// The meshes of blocks are drawn from the same boxes that are in the way.
+	const AppearanceCatalogBlockShape* shape = FindPlacedBlockShape(catalog_item->id);
+	const char* mesh_path = AppearanceCatalogItemWorldMesh(catalog_item, ai->visual_style_id);
+	if (!shape || !mesh_path)
+		return;
+	double tm[16];
+	PlacedBlockMeshTM(shape, ai->pos, PlacedBlockTurnFromStateFlags(ai->v2_state_flags), tm);
 
 	if (!vis->mesh_inst)
 	{
-		Mesh* mesh = FindOrLoadMesh(world, catalog_item->world_mesh_path,
-									catalog_item->world_mesh_path);
+		Mesh* mesh = FindOrLoadMesh(world, mesh_path, mesh_path);
 		if (!mesh)
 			return;
 		char inst_name[96] = {};
@@ -371,9 +421,9 @@ static void SyncAuthoritativePlacedBlockMeshInst(
 		const int story_id = 0x70000000 | (int)ai->item_id;
 		vis->mesh_inst = CreateInst(
 			mesh,
-			INST_VISIBLE | INST_USE_TREE | INST_VOLATILE,
+			inst_flags,
 			tm, inst_name, story_id);
-		if (vis->mesh_inst)
+		if (vis->mesh_inst && !is_preview)
 			RebuildWorld(world, false);
 		return;
 	}
@@ -385,7 +435,8 @@ static void SyncAuthoritativePlacedBlockMeshInst(
 		return;
 	}
 	SetInstTM(vis->mesh_inst, tm);
-	RebuildWorld(world, false);
+	if (!is_preview)
+		RebuildWorld(world, false);
 }
 
 static void ResetAuthoritativeWorldItemRow(
@@ -411,6 +462,48 @@ static void ResetAuthoritativeWorldItemFrame(
 	}
 }
 
+static bool IsStandingSoloBlock(const AuthoritativeWorldItemAppearanceRow& row)
+{
+	return row.placed && row.state && (row.state->v2_state_flags & APPEARANCE_ITEM_STATE_SOLO_BLOCK);
+}
+
+// In the solo demo what stands comes last, so that `1` goes on taking from a pile, and the top of
+// a stack before what is below. Online servers have nothing that stands in this sense.
+static bool IsPickupRowBefore(
+	const AuthoritativeWorldItemAppearanceRow& a,
+	const AuthoritativeWorldItemAppearanceRow& b)
+{
+	const bool a_stands = IsStandingSoloBlock(a);
+	if (a_stands != IsStandingSoloBlock(b))
+		return !a_stands;
+	if (a.pickup_distance2 == b.pickup_distance2 && a_stands)
+		return a.state->pos[2] > b.state->pos[2];
+	return a.pickup_distance2 < b.pickup_distance2;
+}
+
+// Of equal blocks that lie around, and of those that stand, the nearest is enough in the solo
+// demo. Six from a pile would hide a third of the picture.
+static void KeepNearestOfEqualSoloBlocks(AuthoritativeWorldItemAppearanceFrame* frame)
+{
+	int kept = 0;
+	for (int i = 0; i < frame->pickup_row_count; i++)
+	{
+		const AuthoritativeWorldItemAppearanceRow row = frame->pickup_rows[i];
+		bool is_seen = false;
+		if (row.state && (row.state->v2_state_flags & APPEARANCE_ITEM_STATE_SOLO_BLOCK))
+		{
+			for (int k = 0; k < kept && !is_seen; k++)
+				is_seen = frame->pickup_rows[k].definition_id == row.definition_id &&
+					IsStandingSoloBlock(frame->pickup_rows[k]) == IsStandingSoloBlock(row);
+		}
+		if (!is_seen)
+			frame->pickup_rows[kept++] = row;
+	}
+	for (int i = kept; i < frame->pickup_row_count; i++)
+		ResetAuthoritativeWorldItemRow(&frame->pickup_rows[i]);
+	frame->pickup_row_count = kept;
+}
+
 static void InsertPickupRowSorted(
 	AuthoritativeWorldItemAppearanceFrame* frame,
 	const AuthoritativeWorldItemAppearanceRow* row)
@@ -426,8 +519,7 @@ static void InsertPickupRowSorted(
 		return;
 	frame->pickup_rows[slot] = *row;
 	while (slot > 0 &&
-		frame->pickup_rows[slot].pickup_distance2 <
-		frame->pickup_rows[slot - 1].pickup_distance2)
+		IsPickupRowBefore(frame->pickup_rows[slot], frame->pickup_rows[slot - 1]))
 	{
 		AuthoritativeWorldItemAppearanceRow tmp = frame->pickup_rows[slot - 1];
 		frame->pickup_rows[slot - 1] = frame->pickup_rows[slot];
@@ -624,7 +716,7 @@ bool UpdateAuthoritativeWorldItemAppearance(
 		uint8_t render_visual_failure_reason =
 			ACTOR_VISUAL_ITEM_FAILURE_NONE;
 		const char* world_sprite_path =
-			catalog_item ? catalog_item->world_sprite_path : 0;
+			AppearanceCatalogItemWorldSprite(catalog_item, ai->visual_style_id);
 		Sprite* spr3d = ResolveAuthoritativeItemSprite3D(
 			ai, &render_visual_failure_reason);
 		vis->visual_failure_reason = render_visual_failure_reason;
@@ -648,7 +740,17 @@ bool UpdateAuthoritativeWorldItemAppearance(
 			continue;
 		}
 
-		if (held_placeable_preview)
+		// The solo server places by other rules than online servers, and says so.
+		const bool solo_preview =
+			held_placeable_preview && (ai->v2_state_flags & APPEARANCE_ITEM_STATE_SOLO_BLOCK);
+		PlacedBlock solo_place = {};
+		const bool solo_has_place =
+			solo_preview && FindSoloBlockPreview(game, ai, &solo_place);
+		if (solo_preview)
+		{
+			memcpy(pos, solo_has_place ? solo_place.pos : game->player.pos, sizeof(pos));
+		}
+		else if (held_placeable_preview)
 		{
 			const float distance =
 				catalog_item && catalog_item->place_distance_units > 0.0f
@@ -672,7 +774,13 @@ bool UpdateAuthoritativeWorldItemAppearance(
 		// flag, the published row, and any downstream debug consumer all see
 		// the same verdict for this frame.
 		uint8_t preview_reason = PREVIEW_PLACEMENT_REASON_NONE;
-		if (held_placeable_preview)
+		if (solo_preview)
+		{
+			preview_reason = solo_has_place
+				? PREVIEW_PLACEMENT_REASON_OK
+				: PREVIEW_PLACEMENT_REASON_BLOCKED_PLACED_OVERLAP;
+		}
+		else if (held_placeable_preview)
 		{
 			preview_reason = EvaluateHeldPreviewPlacementValidity(
 				game->player.pos[2],
@@ -687,7 +795,13 @@ bool UpdateAuthoritativeWorldItemAppearance(
 			held_placeable_preview
 				? (preview_reason == PREVIEW_PLACEMENT_REASON_OK ? 1 : 0)
 				: 0;
-		float yaw = (float)((ai->item_id * 37u) % 360u);
+		// The blocks of a pile lie on one spot. All look the same way there: of different views at
+		// the same depth, cells of each would show.
+		const uint32_t yaw_seed =
+			(ai->v2_state_flags & APPEARANCE_ITEM_STATE_SOLO_BLOCK) ? ai->item_definition_id : ai->item_id;
+		float yaw = solo_has_place
+			? PlacedBlockSpriteYaw(solo_place.turn)
+			: (float)((yaw_seed * 37u) % 360u);
 		int anim = 0;
 		int frame = 0;
 		if (spr3d->anims > 0)
@@ -721,14 +835,21 @@ bool UpdateAuthoritativeWorldItemAppearance(
 		const bool placed_collidable_state =
 			(ai->v2_state_flags & APPEARANCE_ITEM_STATE_PLACED) &&
 			(ai->v2_state_flags & APPEARANCE_ITEM_STATE_COLLIDABLE);
+		// The solo server says how a block will stand, so the preview shows just that.
 		const bool render_as_mesh =
-			!held_placeable_preview &&
-			placed_collidable_state &&
+			(solo_has_place || (!held_placeable_preview && placed_collidable_state)) &&
 			catalog_item &&
 			catalog_item->world_mesh_path &&
 			catalog_item->world_mesh_path[0];
-		SyncAuthoritativePlacedBlockMeshInst(world, vis, ai, catalog_item,
-											  render_as_mesh);
+		::AuthoritativeItemState shown = *ai;
+		if (solo_has_place)
+		{
+			memcpy(shown.pos, solo_place.pos, sizeof(shown.pos));
+			shown.v2_state_flags = (uint16_t)((shown.v2_state_flags & ~APPEARANCE_ITEM_STATE_TURN_MASK) |
+				(solo_place.turn << APPEARANCE_ITEM_STATE_TURN_SHIFT));
+		}
+		SyncAuthoritativePlacedBlockMeshInst(world, vis, &shown, catalog_item,
+											  render_as_mesh, held_placeable_preview);
 
 		// FL-4137 Gap B: visibility-toggle affordance for the local held
 		// placeable preview. When the client mirror of the server placement
@@ -741,7 +862,7 @@ bool UpdateAuthoritativeWorldItemAppearance(
 		// untouched.
 		if (held_placeable_preview)
 		{
-			if (preview_valid)
+			if (preview_valid && !(render_as_mesh && vis->mesh_inst))
 				ShowInst(vis->inst);
 			else
 				HideInst(vis->inst);
@@ -846,6 +967,13 @@ bool UpdateAuthoritativeWorldItemAppearance(
 			row.pickup_distance2 <=
 			(AUTHORITATIVE_WORLD_ITEM_PICKUP_RADIUS *
 			 AUTHORITATIVE_WORLD_ITEM_PICKUP_RADIUS) ? 1 : 0;
+		PlacedBlock standing;
+		if ((ai->v2_state_flags & APPEARANCE_ITEM_STATE_SOLO_BLOCK) &&
+			ClientStandingBlock(ai, &standing))
+		{
+			// Large blocks are taken back from beside them, not only near their middle.
+			row.pickup_in_range = row.pickup_in_range || PlacedBlockInReach(standing, game->player.pos);
+		}
 		row.pickup_sprite_2d = ResolveAuthoritativeItemSprite2D(
 			ai, &row.pickup_visual_failure_reason);
 		// FL-4137 Gap B (review fix): additive placement preview/affordance
@@ -946,5 +1074,7 @@ bool UpdateAuthoritativeWorldItemAppearance(
 		if (row.pickup_in_range)
 			InsertPickupRowSorted(out, &row);
 	}
+	if (out)
+		KeepNearestOfEqualSoloBlocks(out);
 	return true;
 }

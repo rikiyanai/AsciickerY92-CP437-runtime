@@ -146,7 +146,11 @@ def collect_assets(repo_root: Path) -> list[Path]:
     # first placed-block render so it MUST be preloaded into the web build.
     runtime_meshes = [
         "assets/meshes/PicoCube.akm",
-        "assets/meshes/legacy_yy_block_mesh.akm",
+        *(
+            f"assets/meshes/{block}{style}_mesh.akm"
+            for block in ("legacy_yy_block", "yy_steps", "yy_pillar", "yy_wall", "yy_doorway", "yy_slab")
+            for style in ("", "_cheese")
+        ),
     ]
     for mesh_rel in runtime_meshes:
         mesh_path = Path(mesh_rel)

@@ -15,6 +15,7 @@ struct GameSession
 	int water;
 	float light[4];
 	bool fly_mode;
+	bool ski_mode; // Skis are on, see server/mp_ski.h. They do nothing for riders.
 	bool mute;
 	bool mobile_controls;
 	bool perspective;

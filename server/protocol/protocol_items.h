@@ -115,7 +115,7 @@ struct STRUCT_REQ_INPUT_MOVE
 	int8_t move_x;
 	int8_t move_y;
 	int8_t move_z;
-	uint8_t flags;      // bit0=jump, bit1=fly, bit2=attack, bits3-4=mount
+	uint8_t flags;      // bit0=jump, bit1=fly, bit2=attack, bits3-4=mount, bit5=skis
 	int16_t yaw100;     // yaw * 100, quantized
 	uint16_t input_seq; // monotonic local input sequence number
 };

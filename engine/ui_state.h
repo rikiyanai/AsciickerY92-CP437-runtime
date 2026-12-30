@@ -20,6 +20,8 @@ struct UiState
 	bool show_cam_overlay;
 	bool show_inventory;
 	bool show_minimap;
+	// A finger has touched the screen, so what has a key needs a place to touch as well.
+	bool has_touch;
 	bool show_buts; // true only if no popup is visible
 	bool main_menu; // true when main menu is open (before gameplay)
 	int bars_pos; // used to hide buts (0..7)

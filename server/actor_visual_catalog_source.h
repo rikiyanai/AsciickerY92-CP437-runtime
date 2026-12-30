@@ -4,6 +4,7 @@
 
 #include "protocol/protocol_combat.h"
 #include "protocol/protocol_common.h"
+#include "block_catalog.generated.h"
 
 // Server-owned appearance catalog.
 //
@@ -206,9 +207,9 @@ static constexpr AppearanceCatalogItemDef kAppearanceCatalogItems[] = {
 	// render uses the AKM mesh, not the XP sprite. Inventory/held preview
 	// still uses world_sprite_path / inventory_sprite_path. Goal-text gate G3
 	// requires the visible placed block to be a real AKM mesh instance.
-	{APPEARANCE_CATALOG_ITEM_LEGACY_YY_BLOCK_ID, APPEARANCE_SLOT_KIND_HELD_ITEM, 0, 0, APPEARANCE_CATALOG_GAMEPLAY_PLACEABLE_BLOCK, 0, 0, 0.0f, 0.0f, 1, 1, 1, 3, 4.0f, 4.0f, 16.0f, "legacy_yy_block", "assets/sprites/legacy-yy-block-angles.xp", "assets/sprites/legacy-yy-block-angles.xp", "assets/meshes/legacy_yy_block_mesh.akm"},
-	// FL-4137 #12: tall variant for side-block proof. height=40 > kMpMaxImplicitStepUp=24.
-	{APPEARANCE_CATALOG_ITEM_TALL_YY_BLOCK_ID,  APPEARANCE_SLOT_KIND_HELD_ITEM, 0, 0, APPEARANCE_CATALOG_GAMEPLAY_PLACEABLE_BLOCK, 0, 0, 0.0f, 0.0f, 1, 1, 1, 3, 4.0f, 4.0f, 40.0f, "tall_yy_block",   "assets/sprites/legacy-yy-block-angles.xp", "assets/sprites/legacy-yy-block-angles.xp", "assets/meshes/legacy_yy_block_mesh.akm"},
+	// 420 to 426: what players can build with, from the file that the Rust game reads too. Their
+	// pictures are drawn from the boxes that are in the way.
+	BLOCK_CATALOG_ITEM_ROWS
 };
 static constexpr int kAppearanceCatalogItemCount =
 	sizeof(kAppearanceCatalogItems) / sizeof(kAppearanceCatalogItems[0]);
@@ -232,6 +233,42 @@ static inline const AppearanceCatalogItemDef* FindAppearanceCatalogItemById(
 			return &kAppearanceCatalogItems[i];
 	}
 	return 0;
+}
+
+// The look of an item in one of its other styles, or 0 if it has none for this style.
+static inline const AppearanceCatalogItemStyleDef* FindAppearanceCatalogItemStyle(
+	uint16_t item_definition_id, uint16_t visual_style_id)
+{
+	for (const AppearanceCatalogItemStyleDef& style : kAppearanceCatalogItemStyles)
+	{
+		if (style.item_definition_id == item_definition_id && style.visual_style_id == visual_style_id)
+			return &style;
+	}
+	return 0;
+}
+
+static inline const char* AppearanceCatalogItemWorldSprite(
+	const AppearanceCatalogItemDef* item, uint16_t visual_style_id)
+{
+	const AppearanceCatalogItemStyleDef* style =
+		item ? FindAppearanceCatalogItemStyle(item->id, visual_style_id) : 0;
+	return style ? style->sprite_path : item ? item->world_sprite_path : 0;
+}
+
+static inline const char* AppearanceCatalogItemInventorySprite(
+	const AppearanceCatalogItemDef* item, uint16_t visual_style_id)
+{
+	const AppearanceCatalogItemStyleDef* style =
+		item ? FindAppearanceCatalogItemStyle(item->id, visual_style_id) : 0;
+	return style ? style->sprite_path : item ? item->inventory_sprite_path : 0;
+}
+
+static inline const char* AppearanceCatalogItemWorldMesh(
+	const AppearanceCatalogItemDef* item, uint16_t visual_style_id)
+{
+	const AppearanceCatalogItemStyleDef* style =
+		item ? FindAppearanceCatalogItemStyle(item->id, visual_style_id) : 0;
+	return style ? style->world_mesh_path : item ? item->world_mesh_path : 0;
 }
 
 // Catalog-owned rig lookup. mount_definition_id == 0 means no mount, which is

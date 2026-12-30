@@ -301,6 +301,10 @@ inline std::vector<CanonicalActorVisualReachableKey> EnumerateReachableKeys()
 			       ACTOR_VISUAL_REACHABILITY_MOUNT_NONE, 0, 0, 0, 0);
 			AddKey(keys, skin_id, APPEARANCE_PRESENTATION_KIND_DEATH,
 			       ACTOR_VISUAL_REACHABILITY_MOUNT_NONE, 0, 0, 0, 0);
+			AddKey(keys, skin_id, APPEARANCE_PRESENTATION_KIND_SKI,
+			       ACTOR_VISUAL_REACHABILITY_MOUNT_NONE, 0, 0, 0, 0);
+			AddKey(keys, skin_id, APPEARANCE_PRESENTATION_KIND_SKI_ATTACK,
+			       ACTOR_VISUAL_REACHABILITY_MOUNT_NONE, 0, 0, 0, 0);
 			continue;
 		}
 
@@ -325,6 +329,21 @@ inline std::vector<CanonicalActorVisualReachableKey> EnumerateReachableKeys()
 				       mount_id, head, chest, weapon, shield);
 				keys.back().variation_id = VariationForServerAppearanceKey(
 					APPEARANCE_PRESENTATION_KIND_ATTACK, weapon);
+			}
+
+			// Nobody skis on a mount.
+			if (mount_id != ACTOR_VISUAL_REACHABILITY_MOUNT_NONE)
+				continue;
+			AddKey(keys, skin_id, APPEARANCE_PRESENTATION_KIND_SKI,
+			       mount_id, head, chest, weapon, shield);
+			keys.back().variation_id = VariationForServerAppearanceKey(
+				APPEARANCE_PRESENTATION_KIND_SKI, weapon);
+			if (WeaponPublishesAttackPresentation(weapon))
+			{
+				AddKey(keys, skin_id, APPEARANCE_PRESENTATION_KIND_SKI_ATTACK,
+				       mount_id, head, chest, weapon, shield);
+				keys.back().variation_id = VariationForServerAppearanceKey(
+					APPEARANCE_PRESENTATION_KIND_SKI_ATTACK, weapon);
 			}
 		}
 	}

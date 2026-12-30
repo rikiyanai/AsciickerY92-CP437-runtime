@@ -46,7 +46,7 @@
   ],
   "catalog_source": "server/actor_visual_catalog_source.h",
   "errors": [],
-  "reachable_key_count": 205,
+  "reachable_key_count": 253,
   "reachable_keys": [
     {
       "key": {
@@ -3897,6 +3897,806 @@
         "head_item_id": 0,
         "head_style_id": 0,
         "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 417,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 411,
+        "chest_style_id": 500,
+        "future_slots": [],
+        "head_item_id": 410,
+        "head_style_id": 500,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 402,
+        "shield_style_id": 500,
+        "skin_id": 101,
+        "variation_id": 0,
+        "weapon_item_id": 409,
+        "weapon_style_id": 500
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
         "presentation_kind_id": 600,
         "rig_id": 0,
         "shield_item_id": 0,
@@ -3938,6 +4738,46 @@
         "head_style_id": 0,
         "mount_id": 0,
         "presentation_kind_id": 602,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 102,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 102,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
         "rig_id": 0,
         "shield_item_id": 0,
         "shield_style_id": 0,
@@ -4037,6 +4877,46 @@
         "head_item_id": 0,
         "head_style_id": 0,
         "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 104,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 104,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
         "presentation_kind_id": 600,
         "rig_id": 0,
         "shield_item_id": 0,
@@ -4097,6 +4977,46 @@
         "head_item_id": 0,
         "head_style_id": 0,
         "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 105,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 105,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
         "presentation_kind_id": 600,
         "rig_id": 0,
         "shield_item_id": 0,
@@ -4138,6 +5058,46 @@
         "head_style_id": 0,
         "mount_id": 0,
         "presentation_kind_id": 602,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 106,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 605,
+        "rig_id": 0,
+        "shield_item_id": 0,
+        "shield_style_id": 0,
+        "skin_id": 106,
+        "variation_id": 0,
+        "weapon_item_id": 0,
+        "weapon_style_id": 0
+      },
+      "server_reason": "server C++ catalog plus server_tick presentation/combat ownership"
+    },
+    {
+      "key": {
+        "actor_style_id": 0,
+        "chest_item_id": 0,
+        "chest_style_id": 0,
+        "future_slots": [],
+        "head_item_id": 0,
+        "head_style_id": 0,
+        "mount_id": 0,
+        "presentation_kind_id": 606,
         "rig_id": 0,
         "shield_item_id": 0,
         "shield_style_id": 0,
@@ -4150,9 +5110,9 @@
     }
   ],
   "schema_id": "asciicker.actor_visual_profiles.server_reachability.v1",
-  "server_catalog_hash": "b3253f43762b156ca6342bef3d0cb8d050cc82cadc842fc3bdba32658bee7596",
+  "server_catalog_hash": "1d5836414a9950be43ba825270a84db9c17d3cb7801ae3f600a12a57fffb3be7",
   "server_markers_ok": true,
-  "server_reachability_hash": "7939534cfb49ed3cdbaaa5582d9fa7bbc60b2364469e5eaf105cb4f3bace0840",
+  "server_reachability_hash": "acee99387f8b1cb0d11e8392aa12ca0f7541dbd022c8f06925af3f166207c39d",
   "server_reachability_scope_id": "server_reachability_scope:b18f0823d6b7f04b",
   "source": "server/actor_visual_reachability_dump.cpp"
 }

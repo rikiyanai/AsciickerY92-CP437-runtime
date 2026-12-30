@@ -31,6 +31,8 @@ struct ServerWorldEntity
 	// this placed block. Owned by server_tick.cpp via CreateInst/DeleteInst.
 	// void* keeps engine/world.h out of this header.
 	void* mesh_inst;
+	// The other parts of a block that is more than one box, such as steps or a doorway.
+	void* part_inst[3];
 };
 
 struct ServerWorldEntityRegistry

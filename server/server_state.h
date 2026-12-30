@@ -457,6 +457,12 @@ struct SvrPlayerState
     float input_force_z;
     float input_yaw;
     uint8_t input_flags;
+    // Skis (server/mp_ski.h): what MpStepOnce carries from one step to the next, whether they are
+    // in use, and whether the player pushes rather than glides.
+    float snow_slope[2];
+    bool on_snow;
+    bool on_skis;
+    bool ski_pushing;
     uint16_t last_recv_input_seq;
     bool has_recv_input_seq;
     uint16_t last_applied_input_seq;

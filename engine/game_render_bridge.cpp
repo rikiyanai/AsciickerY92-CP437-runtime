@@ -8,6 +8,7 @@
 #include <errno.h>
 #include "game.h"
 #include "minimap_controls.h"
+#include "ski_controls.h"
 #include "game_utility.h"
 #include "game_combat_client.h"
 #include "network_ingest.h"
@@ -1911,6 +1912,19 @@ void Game::Render(uint64_t _stamp, AnsiCell* ptr, int width, int height)
 		{
 			const MinimapBounds map_tab = RuntimeMinimapBounds(width, height, false);
 			if (map_tab.w) DrawMiniText(ptr, width, height, map_tab.x, map_tab.y + 1, "[ MAP ]", 231, 16, map_tab.w);
+		}
+		if (ui.has_touch && !ui.show_inventory && !ui.main_menu && ui.menu_depth < 0 && !ui.show_keyb &&
+			!player.talk_box && player.mount_state == MOUNT::NONE)
+		{
+			const SkiButtonBounds button = SkiButton(width, height);
+			const uint8_t color = session.ski_mode ? 102 : 37;
+			for (int y = button.y; y < button.y + button.h; y++)
+				for (int x = button.x; x < button.x + button.w; x++)
+					DrawMiniText(ptr, width, height, x, y, "\xDB", y == button.y ? 16 : color, color, 1);
+			const char* text = SkiButtonText(session.ski_mode);
+			const int length = (int)strlen(text);
+			if (button.w)
+				DrawMiniText(ptr, width, height, button.x + (button.w - length) / 2, button.y + 3, text, 231, color, length);
 		}
 		if (render_runtime_minimap)
 		{

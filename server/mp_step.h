@@ -20,6 +20,10 @@ struct MpStepState
 	int mat;
 	float water;
 	float impulse[2];
+	// How much the ground below skis rises along x and y. Only known on it: `on_snow` is false in
+	// the air, without skis and before the first step on them. See mp_ski.h.
+	float snow_slope[2];
+	bool on_snow;
 };
 
 struct MpStepInput
@@ -30,6 +34,8 @@ struct MpStepInput
 	float yaw;
 	bool jump;
 	bool fly;
+	// Glide on skis. Does nothing for those who ride, fly or swim.
+	bool ski;
 };
 
 // FL-4137 #21/#24: MpPlacedBlockCollider DELETED. Parallel collision owner

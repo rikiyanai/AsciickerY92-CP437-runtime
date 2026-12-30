@@ -63,6 +63,7 @@ extern Material mat[256];
 
 #include "game_input.h"
 #include "minimap_controls.h"
+#include "ski_controls.h"
 
 // FL-2481: client cooldown must exceed the server's 12-tick (400ms) cooldown
 // by enough margin to absorb network jitter and tick-boundary alignment.
@@ -1633,6 +1634,12 @@ void Game::OnKeyb(GAME_KEYB keyb, int key)
 				ChatLog("Fly Mode: %s", session.fly_mode ? "ON" : "OFF");
 			}
 
+			if ((key == 'j' || key == 'J') && player.mount_state == MOUNT::NONE)
+			{
+				session.ski_mode = !session.ski_mode;
+				ChatLog("Skis: %s", session.ski_mode ? "ON" : "OFF");
+			}
+
 			if (key=='b' || key=='B' || key=='i' || key=='I')
 			{
 				if (ui.show_inventory)
@@ -1993,6 +2000,8 @@ void Game::StartContact(int id, int x, int y, int b)
 	int cp[2] = { x,y };
 	ScreenToCell(cp);
 
+	if (id != 0)
+		ui.has_touch = true;
 	if (b == 1 && ui.menu_depth < 0 && !ui.show_inventory && !ui.show_keyb && !player.talk_box &&
 		RuntimeMinimapBounds(session.render_size[0], session.render_size[1], ui.show_minimap).contains(cp[0], cp[1]))
 	{
@@ -2001,6 +2010,18 @@ void Game::StartContact(int id, int x, int y, int b)
 		con->pos[0] = con->drag_from[0] = x;
 		con->pos[1] = con->drag_from[1] = y;
 		if (!ui.show_minimap) ui.show_minimap = true;
+		return;
+	}
+
+	if (b == 1 && ui.has_touch && ui.menu_depth < 0 && !ui.show_inventory && !ui.show_keyb && !player.talk_box &&
+		player.mount_state == MOUNT::NONE &&
+		SkiButton(session.render_size[0], session.render_size[1]).contains(cp[0], cp[1]))
+	{
+		session.ski_mode = !session.ski_mode;
+		con->action = Input::Contact::NONE;
+		con->drag = b;
+		con->pos[0] = con->drag_from[0] = x;
+		con->pos[1] = con->drag_from[1] = y;
 		return;
 	}
 

@@ -90,6 +90,10 @@
 #include "item_ownership_contract.h"
 #include "../engine/actor_visual_key_derivation.h"
 #include "mp_step.h"
+#include "mp_ski.h"
+#include "placed_block_rules.h"
+#include "solo_blocks.h"
+#include "terrain_height_sample.h"
 #include "appearance_contract_state.h"
 #include "multiplayer_session.h"
 #include "actor_visual_reachability.h"
@@ -284,6 +288,10 @@ static uint16_t SvrEquipSlotKindForCatalogItem(const SvrActorVisualProfileCatalo
     return item ? item->slot_kind_id : 0;
 }
 
+// Set for the solo demo while it lays blocks, see solo_blocks.h. Blocks then go where those of the
+// Rust game go. Online servers keep their own rules.
+bool g_solo_block_rules = false;
+
 static uint16_t SvrItemStateFlagsForSnapshot(const SvrItemState* it, uint16_t equip_slot_kind_id)
 {
     if (!it)
@@ -301,6 +309,15 @@ static uint16_t SvrItemStateFlagsForSnapshot(const SvrItemState* it, uint16_t eq
         flags |= APPEARANCE_ITEM_STATE_COLLIDABLE;
     if (it->placed_flags & SVR_PLACED_ITEM_EXPLICIT_PICKUP_ONLY)
         flags |= APPEARANCE_ITEM_STATE_EXPLICIT_PICKUP_ONLY;
+    if (it->gameplay_kind == SVR_ITEM_GAMEPLAY_PLACEABLE_BLOCK)
+    {
+        // The Rust game takes blocks only when the player asks, also those that just lie there.
+        if (g_solo_block_rules)
+            flags |= APPEARANCE_ITEM_STATE_SOLO_BLOCK | APPEARANCE_ITEM_STATE_EXPLICIT_PICKUP_ONLY;
+        if (it->placed_flags & SVR_PLACED_ITEM_PLACED)
+            flags |= (uint16_t)(PlacedBlockTurn(FindPlacedBlockShape(it->item_definition_id), it->placed_yaw)
+                                << APPEARANCE_ITEM_STATE_TURN_SHIFT);
+    }
     return flags;
 }
 
@@ -511,80 +528,7 @@ static float SvrWaterSubmersionAtZ(float pos_z, float water_level, float world_h
 
 static float SvrSampleTerrainHeight(Terrain* terrain, float world_x, float world_y, float fallback_z)
 {
-    if (!terrain)
-        return fallback_z;
-
-    const float patch_world = HEIGHT_CELLS * 2.0f;
-    int patch_x = (int)floorf(world_x / patch_world);
-    int patch_y = (int)floorf(world_y / patch_world);
-    Patch* patch = GetTerrainPatch(terrain, patch_x, patch_y);
-    if (!patch)
-        return fmaxf(fallback_z, SVR_WATER_LEVEL); // off-island floor: clamp diagnostic to water level
-
-    uint16_t* hmap = GetTerrainHeightMap(patch);
-    uint16_t* vmap = GetTerrainVisualMap(patch);
-    if (!hmap || !vmap)
-        return fallback_z;
-
-    float local_x = fmodf(world_x, patch_world);
-    float local_y = fmodf(world_y, patch_world);
-    if (local_x < 0.0f) local_x += HEIGHT_CELLS * 2.0f;
-    if (local_y < 0.0f) local_y += HEIGHT_CELLS * 2.0f;
-
-    const float cell_x = local_x * 0.5f;
-    const float cell_y = local_y * 0.5f;
-    int hx = (int)floorf(cell_x);
-    int hy = (int)floorf(cell_y);
-    if (hx < 0) hx = 0;
-    if (hy < 0) hy = 0;
-    if (hx >= HEIGHT_CELLS) hx = HEIGHT_CELLS - 1;
-    if (hy >= HEIGHT_CELLS) hy = HEIGHT_CELLS - 1;
-
-    const float fx = cell_x - hx;
-    const float fy = cell_y - hy;
-    const float h00 = (float)hmap[hy * (HEIGHT_CELLS + 1) + hx];
-    const float h10 = (float)hmap[hy * (HEIGHT_CELLS + 1) + hx + 1];
-    const float h01 = (float)hmap[(hy + 1) * (HEIGHT_CELLS + 1) + hx];
-    const float h11 = (float)hmap[(hy + 1) * (HEIGHT_CELLS + 1) + hx + 1];
-    const int diag_index = hx + hy * HEIGHT_CELLS;
-    const bool rot = ((GetTerrainDiag(patch) >> diag_index) & 1) != 0;
-
-    float surface_z = 0.0f;
-    if (rot)
-    {
-        if (fx + fy <= 1.0f)
-            surface_z = h00 + fx * (h10 - h00) + fy * (h01 - h00);
-        else
-            surface_z = h11 + (1.0f - fx) * (h01 - h11) + (1.0f - fy) * (h10 - h11);
-    }
-    else
-    {
-        if (fx <= fy)
-            surface_z = h00 + fx * (h11 - h01) + fy * (h01 - h00);
-        else
-            surface_z = h00 + fx * (h10 - h00) + fy * (h11 - h10);
-    }
-
-    int vx = (int)floorf(local_x);
-    int vy = (int)floorf(local_y);
-    if (vx < 0) vx = 0;
-    if (vy < 0) vy = 0;
-    if (vx >= VISUAL_CELLS) vx = VISUAL_CELLS - 1;
-    if (vy >= VISUAL_CELLS) vy = VISUAL_CELLS - 1;
-
-    const uint16_t visual = vmap[vy * VISUAL_CELLS + vx];
-    // Mirror the render terrain depth path: visual bit 15 lifts the top surface
-    // by one HEIGHT_SCALE step, so the authoritative floor sample must honor it.
-    // FL-2957 HYPOTHESIS (untested): if spawn tile has bit 15, SvrSampleTerrainHeight
-    // returns z=57 (55+HEIGHT_SCALE) but MpStepOnce collision resolves to z=55 (true
-    // collision plane without visual lift). This would create a permanent support_z
-    // delta of HEIGHT_SCALE, rejecting idle fast path forever. MpSoupCollector::Build
-    // uses QueryWorld (BSP geometry) + QueryTerrain (heightmap), neither of which
-    // applies this visual bit 15 lift. Needs verification: check spawn tile visual map.
-    if (visual & 0x8000)
-        surface_z += HEIGHT_SCALE;
-
-    return surface_z;
+    return SampleTerrainHeight(terrain, world_x, world_y, fallback_z, SVR_WATER_LEVEL);
 }
 
 static bool SvrWithinVerticalBand(const float a[3], const float b[3], float max_dz)
@@ -691,27 +635,59 @@ static Mesh* SvrPlacedBlockCubeMesh(ServerState* state)
     return mesh;
 }
 
-static void SvrComputePlacedBlockTM(const ServerWorldEntity* entity, Mesh* mesh, double tm[16])
+static void SvrComputePlacedBlockTM(const PlacedBlockBox& box, Mesh* mesh, double tm[16])
 {
     float bb[6] = {0};
     GetMeshBBox(mesh, bb);
-    const float sx = bb[1] - bb[0];
-    const float sy = bb[3] - bb[2];
-    const float sz = bb[5] - bb[4];
-    const float target_xy = entity->collision_half_extent * 2.0f;
-    const float target_z = entity->collision_height;
-    const float kx = sx > 0.0f ? target_xy / sx : 1.0f;
-    const float ky = sy > 0.0f ? target_xy / sy : 1.0f;
-    const float kz = sz > 0.0f ? target_z / sz : 1.0f;
-    // Bottom-center: mesh centered in XY, bottom resting on pos.z.
-    const double tx = (double)entity->pos[0] - (double)kx * 0.5 * (double)(bb[0] + bb[1]);
-    const double ty = (double)entity->pos[1] - (double)ky * 0.5 * (double)(bb[2] + bb[3]);
-    const double tz = (double)entity->pos[2] - (double)kz * (double)bb[4];
-    // Column-major 4x4.
-    tm[0]  = (double)kx; tm[1]  = 0;          tm[2]  = 0;          tm[3]  = 0;
-    tm[4]  = 0;          tm[5]  = (double)ky; tm[6]  = 0;          tm[7]  = 0;
-    tm[8]  = 0;          tm[9]  = 0;          tm[10] = (double)kz; tm[11] = 0;
-    tm[12] = tx;         tm[13] = ty;         tm[14] = tz;         tm[15] = 1.0;
+    // Column-major 4x4: the cube of the mesh stretched to fill the box.
+    for (int i = 0; i < 16; i++)
+        tm[i] = 0;
+    for (int axis = 0; axis < 3; axis++)
+    {
+        const float size = bb[2 * axis + 1] - bb[2 * axis];
+        const float scale = size > 0.0f ? (box.high[axis] - box.low[axis]) / size : 1.0f;
+        tm[5 * axis] = (double)scale;
+        tm[12 + axis] = (double)box.low[axis] - (double)scale * (double)bb[2 * axis];
+    }
+    tm[15] = 1.0;
+}
+
+// The boxes of a placed block that are in the way, in the world. One that is not in the table of
+// shapes fills all of its space.
+static int SvrPlacedBlockBoxes(const ServerWorldEntity* entity, PlacedBlockBox boxes[PLACED_BLOCK_MAX_PARTS])
+{
+    const AppearanceCatalogBlockShape* shape = FindPlacedBlockShape(entity->catalog_id);
+    if (!shape)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            boxes[0].low[i] = entity->pos[i] - entity->collision_half_extent;
+            boxes[0].high[i] = entity->pos[i] + entity->collision_half_extent;
+        }
+        boxes[0].low[2] = entity->pos[2];
+        boxes[0].high[2] = entity->pos[2] + entity->collision_height;
+        return 1;
+    }
+    PlacedBlock block = {};
+    block.shape = shape;
+    memcpy(block.pos, entity->pos, sizeof(block.pos));
+    block.turn = PlacedBlockTurn(shape, entity->yaw);
+    for (int i = 0; i < shape->part_count; i++)
+        boxes[i] = PlacedBlockPart(block, i);
+    return shape->part_count;
+}
+
+static void SvrDeletePlacedBlockInsts(ServerWorldEntity* entity)
+{
+    if (entity->mesh_inst)
+        DeleteInst((Inst*)entity->mesh_inst);
+    entity->mesh_inst = 0;
+    for (void*& inst : entity->part_inst)
+    {
+        if (inst)
+            DeleteInst((Inst*)inst);
+        inst = 0;
+    }
 }
 
 static ServerWorldEntity* SvrUpsertPlacedBlockEntity(
@@ -747,7 +723,22 @@ static ServerWorldEntity* SvrUpsertPlacedBlockEntity(
     if (cube)
     {
         double tm[16] = {0};
-        SvrComputePlacedBlockTM(entity, cube, tm);
+        PlacedBlockBox boxes[PLACED_BLOCK_MAX_PARTS];
+        const int box_count = SvrPlacedBlockBoxes(entity, boxes);
+        for (int part = 1; part < box_count; part++)
+        {
+            void*& inst = entity->part_inst[part - 1];
+            SvrComputePlacedBlockTM(boxes[part], cube, tm);
+            if (inst)
+            {
+                SetInstTM((Inst*)inst, tm);
+                continue;
+            }
+            char part_name[64];
+            snprintf(part_name, sizeof(part_name), "placed_block_%u_%d", (unsigned)entity->item_id, part);
+            inst = CreateInst(cube, INST_FLAGS::INST_VISIBLE | INST_FLAGS::INST_VOLATILE, tm, part_name, -1);
+        }
+        SvrComputePlacedBlockTM(boxes[0], cube, tm);
         if (entity->mesh_inst)
         {
             SetInstTM((Inst*)entity->mesh_inst, tm);
@@ -799,8 +790,7 @@ static void SvrRemovePlacedBlockEntity(ServerState* state, SvrItemState* it)
         ServerWorldEntityRegistryFindByItemId(&state->world_entities, it->item_id);
     if (entity && entity->mesh_inst)
     {
-        DeleteInst((Inst*)entity->mesh_inst);
-        entity->mesh_inst = 0;
+        SvrDeletePlacedBlockInsts(entity);
         SvrRuntimeDiagLog(state,
                           "[item-place] mesh_inst_deleted item_id=%u tick=%u\n",
                           (unsigned)it->item_id,
@@ -1182,6 +1172,46 @@ static bool SvrSeedLegacyBlockWorldItem(ServerState* state,
     return seeded > 0;
 }
 
+// Lays the blocks to build with on a map of the solo demo, after the items of the map itself.
+static int SvrLaySoloBlocks(ServerState* state,
+                            const SvrActorVisualProfileCatalog* cache,
+                            const char* map_path)
+{
+    // Not among the ids of the map and of what players start with.
+    uint16_t item_id = 0x6800;
+    int laid = 0;
+    for (const SoloBlockPile& pile : kSoloBlockPiles)
+    {
+        if (strcmp(pile.map_path, map_path) != 0)
+            continue;
+        const SvrActorVisualProfileCatalogItemDef* item_def =
+            SvrFindAppearanceItemById(cache, pile.item_definition_id);
+        for (int i = 0; item_def && i < pile.count; i++)
+        {
+            const int slot = SvrFindFreeItemSlot(state);
+            if (slot < 0)
+            {
+                printf("[tick] no room for solo block definition=%u\n", (unsigned)item_def->id);
+                return laid;
+            }
+            while (SvrItemIdInUse(state, item_id))
+                item_id++;
+            SvrItemState* it = &state->items[slot];
+            memset(it, 0, sizeof(*it));
+            it->active = true;
+            it->item_id = item_id;
+            it->owner_id = 0xFFFF;
+            memcpy(it->pos, pile.pos, sizeof(it->pos));
+            it->item_definition_id = item_def->id;
+            it->visual_style_id = pile.visual_style_id;
+            it->gameplay_kind = item_def->gameplay_kind;
+            it->source_kind = SVR_ITEM_SOURCE_MAP_A3D;
+            laid++;
+        }
+    }
+    return laid;
+}
+
 void SvrInitWorldItems(ServerState* state)
 {
     if (!state)
@@ -1196,6 +1226,9 @@ void SvrInitWorldItems(ServerState* state)
         return;
     }
 
+    // After a reset the boxes of the blocks that stood before would stay in the way.
+    for (ServerWorldEntity& entity : state->world_entities.entities)
+        SvrDeletePlacedBlockInsts(&entity);
     ServerWorldEntityRegistryInit(&state->world_entities);
 
     if (!state->world)
@@ -1238,6 +1271,10 @@ void SvrInitWorldItems(ServerState* state)
         }
     }
     QueryWorldItems(state->world, SvrLoadMapWorldItemInst, &ctx);
+    const char* solo_map = SoloBlockMap();
+    g_solo_block_rules = solo_map != 0;
+    if (solo_map)
+        ctx.spawned += SvrLaySoloBlocks(state, &cache, solo_map);
     SvrRuntimeDiagLog(state,
                       "[item-world] map item load complete tick=%u visited=%d initialized=%d rejected=%d existing_items=%d\n",
                       (unsigned)state->tick,
@@ -4057,6 +4094,30 @@ static bool SvrTogglePlaceableBlockHeld(ServerState* state,
     return true;
 }
 
+// Solo demo, as in the Rust game: the block that the player takes goes into the hand, and after
+// placing one the next of its kind. Nothing changes if there already is a block in the hand.
+static void SvrFillHandWithSoloBlock(ServerState* state,
+                                     int ci,
+                                     uint16_t item_id,       // this one, or 0xFFFF
+                                     uint16_t definition_id) // then the first of this kind
+{
+    SvrItemState* wanted = 0;
+    for (SvrItemState& item : state->items)
+    {
+        if (!item.active || item.owner_id != (uint16_t)ci ||
+            item.gameplay_kind != SVR_ITEM_GAMEPLAY_PLACEABLE_BLOCK)
+            continue;
+        if (item.equip_slot_kind_id == APPEARANCE_SLOT_KIND_HELD_ITEM)
+            return;
+        if (!wanted && (item_id != 0xFFFF ? item.item_id == item_id : item.item_definition_id == definition_id))
+            wanted = &item;
+    }
+    SvrActorVisualProfileCatalog cache = {};
+    if (wanted && SvrLoadActorVisualProfileCatalog(&cache))
+        (void)SvrTogglePlaceableBlockHeld(state, ci, wanted,
+                                          SvrFindAppearanceItemById(&cache, wanted->item_definition_id));
+}
+
 // FL-4137 Gap C: MVP cap on stacking lift, in collision_height_units. Caps
 // stacking to four block heights above the player's feet so blocks cannot be
 // placed out of arm reach. Player/world Z scale lives in mp_step.cpp
@@ -4248,6 +4309,60 @@ static bool SvrSnapPlacedBlockXYToExistingGrid(const SvrPlacedBlockPlacementSnap
     return true;
 }
 
+// Where a block goes on the solo maps: the rules of the Rust game.
+static bool SvrFindSoloBlockPlace(const ServerState* state,
+                                  int ci,
+                                  const SvrItemState* placing,
+                                  float lift,
+                                  float out_pos[3])
+{
+    PlacedBlock blocks[SVR_MAX_ITEMS];
+    int block_count = 0;
+    for (const SvrItemState& it : state->items)
+    {
+        if (!it.active || it.owner_id != 0xFFFF || (it.placed_flags & SVR_PLACED_ITEM_COLLIDABLE) == 0)
+            continue;
+        PlacedBlock block = {};
+        block.item_id = it.item_id;
+        block.shape = FindPlacedBlockShape(it.item_definition_id);
+        if (!block.shape)
+            continue;
+        memcpy(block.pos, it.pos, sizeof(block.pos));
+        block.turn = PlacedBlockTurn(block.shape, it.placed_yaw);
+        blocks[block_count++] = block;
+    }
+    PlacedBlockBody bodies[SVR_MAX_CLIENTS + SVR_MAX_NPCS];
+    int body_count = 0;
+    const auto add_body = [&](const float pos[3], uint8_t mount_state) {
+        PlacedBlockBody& body = bodies[body_count++];
+        memcpy(body.pos, pos, sizeof(body.pos));
+        body.radius = MpStepWorldRadiusForMount(mount_state);
+    };
+    for (int i = 0; i < SVR_MAX_CLIENTS; i++)
+    {
+        const SvrPlayerState& player = state->players[i];
+        if (player.active && player.phase >= CPHASE_ALIVE)
+            add_body(player.pos, player.mount_state);
+    }
+    for (int i = 0; i < state->npc_count; i++)
+    {
+        const SvrNpcState& npc = state->npcs[i];
+        if (npc.active && npc.death_tick == 0)
+            add_body(npc.pos, npc.mount_state);
+    }
+    const SvrPlayerState& player = state->players[ci];
+    const auto ground = [state](float x, float y, float fallback) {
+        return SvrSampleTerrainHeight(state->terrain, x, y, fallback);
+    };
+    PlacedBlock place;
+    if (!PlacedBlockFindPlace(FindPlacedBlockShape(placing->item_definition_id), placing->item_id,
+                              player.pos, MpStepWorldRadiusForMount(player.mount_state), player.dir, lift,
+                              blocks, block_count, bodies, body_count, ground, &place))
+        return false;
+    memcpy(out_pos, place.pos, sizeof(place.pos));
+    return true;
+}
+
 static bool SvrPlaceOwnedItemFromPlayer(ServerState* state,
                                         int ci,
                                         SvrPlayerState* ps,
@@ -4345,7 +4460,10 @@ static bool SvrPlaceOwnedItemFromPlayer(ServerState* state,
     placed_pos[2] = best_z + debug_z_offset;
 
     const char* occupied_reason = "occupied";
-    if (SvrPlacedBlockPositionOccupied(state, cache, it, item_def, placed_pos, &occupied_reason))
+    const bool has_no_place = g_solo_block_rules
+        ? !SvrFindSoloBlockPlace(state, ci, it, debug_z_offset, placed_pos)
+        : SvrPlacedBlockPositionOccupied(state, cache, it, item_def, placed_pos, &occupied_reason);
+    if (has_no_place)
     {
         SvrRuntimeDiagLog(state,
                           "[item-place] rejected source=%s ci=%d item_id=%u reason=%s pos=(%.2f,%.2f,%.2f) tick=%u\n",
@@ -4393,8 +4511,7 @@ static bool SvrPlaceOwnedItemFromPlayer(ServerState* state,
                                         0xFFFF,
                                         source ? source : "placeable_block"))
     {
-        ServerWorldEntityRegistryRemoveByItemId(&state->world_entities,
-                                                event_item.item_id);
+        SvrRemovePlacedBlockEntity(state, &event_item);
         return false;
     }
 
@@ -5882,6 +5999,9 @@ static bool SvrBootstrapAlive(ServerState* state, int ci, const char* reason)
     ps->input_force[1] = 0.0f;
     ps->input_force_z = 0.0f;
     ps->input_flags = 0;
+    ps->on_snow = false;
+    ps->on_skis = false;
+    ps->ski_pushing = false;
     ps->mount_state = MOUNT::NONE;
     ps->last_applied_input_seq = 0;
     ps->latest_input.valid = false;
@@ -6107,6 +6227,29 @@ static void SvrDebugLogPresentationEpochAssignment(const char* entity_kind,
     fflush(s_fp);
 }
 
+static bool SvrIsSwingPresentationKind(uint16_t presentation_kind)
+{
+    return presentation_kind == APPEARANCE_PRESENTATION_KIND_ATTACK ||
+           presentation_kind == APPEARANCE_PRESENTATION_KIND_SKI_ATTACK;
+}
+
+static uint16_t SvrPresentationKindOnSkis(uint16_t presentation_kind)
+{
+    if (presentation_kind == APPEARANCE_PRESENTATION_KIND_IDLE_WALK)
+        return APPEARANCE_PRESENTATION_KIND_SKI;
+    if (presentation_kind == APPEARANCE_PRESENTATION_KIND_ATTACK)
+        return APPEARANCE_PRESENTATION_KIND_SKI_ATTACK;
+    return presentation_kind;
+}
+
+// Whether the look of the player has been drawn on skis. Without it nobody could see them.
+static bool SvrPlayerCanSki(const SvrPlayerState* ps)
+{
+    CompiledActorVisualKey key = {};
+    return SvrBuildCompiledActorVisualKey(&ps->appearance, APPEARANCE_PRESENTATION_KIND_SKI, &key) &&
+           ValidateCompiledActorVisualKeyHasRow(&key);
+}
+
 static void SvrUpdatePresentationEpoch(uint16_t next_presentation_kind,
                                        uint16_t* current_presentation_kind,
                                        uint32_t* started_tick,
@@ -6121,8 +6264,12 @@ static void SvrUpdatePresentationEpoch(uint16_t next_presentation_kind,
     int changed = 0;
     if (*current_presentation_kind != next_presentation_kind)
     {
+        // Skis that go on or off during a swing change the picture, not the swing.
+        const bool same_swing = SvrIsSwingPresentationKind(prev_kind) &&
+                                SvrIsSwingPresentationKind(next_presentation_kind);
         *current_presentation_kind = next_presentation_kind;
-        *started_tick = tick;
+        if (!same_swing)
+            *started_tick = tick;
         changed = 1;
     }
     if (debug_entity_kind)
@@ -6143,7 +6290,7 @@ static void SvrRestartAttackPresentationEpoch(uint16_t swing_presentation_kind,
         return;
     if (swing_presentation_kind != APPEARANCE_PRESENTATION_KIND_ATTACK)
         return;
-    if (current_presentation_kind != APPEARANCE_PRESENTATION_KIND_ATTACK)
+    if (!SvrIsSwingPresentationKind(current_presentation_kind))
         return;
     *started_tick = tick;
 }
@@ -6206,6 +6353,9 @@ static uint8_t SvrDerivePlayerLocomotionState(const SvrPlayerState* ps)
     // and immediately select a mounted presentation family with no live rows.
     if (airborne)
         return LOCOMOTION_STATE::AIRBORNE;
+    // Whoever only glides stands on the skis.
+    if (ps->on_skis)
+        return ps->ski_pushing ? LOCOMOTION_STATE::MOVING : LOCOMOTION_STATE::IDLE;
     const float planar_speed_sq = ps->vel[0] * ps->vel[0] + ps->vel[1] * ps->vel[1];
     // FL-4071: player and mounted-player walking frames are selected from the
     // server-published locomotion_state. Keep this threshold in parity with the
@@ -6240,10 +6390,12 @@ static void SvrRefreshPlayerPresentationKind(ServerState* state, SvrPlayerState*
     ps->combat_state = SvrDerivePlayerCombatState(state, ps);
     SvrActorVisualProfileCatalog cache = {};
     SvrLoadActorVisualProfileCatalog(&cache);
-    const uint16_t next_presentation_kind = SvrFindActorVisualPresentationKindForState(
+    uint16_t next_presentation_kind = SvrFindActorVisualPresentationKindForState(
         ps->life_state, ps->locomotion_state, ps->combat_state,
         SvrRuntimeMountStateForPlayer(ps),
         &ps->appearance);
+    if (ps->on_skis)
+        next_presentation_kind = SvrPresentationKindOnSkis(next_presentation_kind);
     SvrUpdatePresentationEpoch(next_presentation_kind, &ps->presentation_kind_id,
                                &ps->presentation_started_tick, state->tick,
                                "player", (uint32_t)(ps - state->players));
@@ -6987,6 +7139,16 @@ static void SvrProcessItemAction(ServerState* state, int ci, const uint8_t* data
                 float dx = it->pos[0] - ps->pos[0];
                 float dy = it->pos[1] - ps->pos[1];
                 float d2 = dx*dx + dy*dy;
+                if (g_solo_block_rules && (it->placed_flags & SVR_PLACED_ITEM_COLLIDABLE))
+                {
+                    // Large blocks are taken back from beside them, not only near their middle.
+                    PlacedBlock block = {};
+                    block.shape = FindPlacedBlockShape(it->item_definition_id);
+                    memcpy(block.pos, it->pos, sizeof(block.pos));
+                    block.turn = PlacedBlockTurn(block.shape, it->placed_yaw);
+                    if (block.shape && PlacedBlockInReach(block, ps->pos))
+                        d2 = 0.0f;
+                }
                 if (d2 <= best_d2) { best_d2 = d2; best = i; }
             }
 
@@ -7019,7 +7181,8 @@ static void SvrProcessItemAction(ServerState* state, int ci, const uint8_t* data
                     (void)SvrPickupInventoryItem(state, ci, it, "explicit_req");
                     break;
                 case SVR_ITEM_GAMEPLAY_PLACEABLE_BLOCK:
-                    (void)SvrPickupInventoryItem(state, ci, it, "explicit_req");
+                    if (SvrPickupInventoryItem(state, ci, it, "explicit_req") && g_solo_block_rules)
+                        SvrFillHandWithSoloBlock(state, ci, it->item_id, 0);
                     break;
                 case SVR_ITEM_GAMEPLAY_WEAPON:
                 case SVR_ITEM_GAMEPLAY_WEARABLE:
@@ -7143,7 +7306,16 @@ static void SvrProcessItemAction(ServerState* state, int ci, const uint8_t* data
                 if (!it->active || it->owner_id != (uint16_t)ci) continue;
                 if (req->item_id != 0xFFFF && it->item_id != req->item_id) continue;
                 matched = true;
-                (void)SvrPlaceOwnedItemFromPlayer(state, ci, ps, it, &cache, "explicit_place", debug_z_offset);
+                if (g_solo_block_rules && it->gameplay_kind == SVR_ITEM_GAMEPLAY_PLACEABLE_BLOCK &&
+                    it->equip_slot_kind_id != APPEARANCE_SLOT_KIND_HELD_ITEM)
+                {
+                    // Only what is in the hand can be placed, where the preview has shown it.
+                    SvrFillHandWithSoloBlock(state, ci, it->item_id, 0);
+                    break;
+                }
+                if (SvrPlaceOwnedItemFromPlayer(state, ci, ps, it, &cache, "explicit_place", debug_z_offset) &&
+                    g_solo_block_rules)
+                    SvrFillHandWithSoloBlock(state, ci, 0xFFFF, it->item_definition_id);
                 break;
             }
             if (!matched)
@@ -7319,7 +7491,8 @@ static void SvrResolveInput(SvrPlayerState* ps, uint32_t tick)
         ps->input_force[0] = 0;
         ps->input_force[1] = 0;
         ps->input_force_z = 0;
-        ps->input_flags = 0;
+        // Whoever falls silent keeps the skis on.
+        ps->input_flags &= MP_MOVE_FLAG_SKI;
     }
 }
 
@@ -9323,6 +9496,9 @@ static void ServerTick(ServerState* state) // FL-2957: main server tick — tick
 
             if (can_fast_path)
             {
+                ps->on_snow = false;
+                ps->on_skis = false;
+                ps->ski_pushing = false;
                 PhysicsFullState idle_state = prev_state;
                 idle_state.stamp = substep_stamp_us;
                 idle_state.vel[0] = 0.0f;
@@ -9378,6 +9554,7 @@ static void ServerTick(ServerState* state) // FL-2957: main server tick — tick
             step_input.jump = (ps->input_flags & 0x01) != 0;
             // Law 7 gate — matches pio.fly above (FL-1760 / RQ-029).
             step_input.fly = state->debug_fly_mode_enabled && ((ps->input_flags & 0x02) != 0);
+            step_input.ski = (ps->input_flags & MP_MOVE_FLAG_SKI) != 0 && SvrPlayerCanSki(ps);
 
             if (measure_players_breakdown)
                 step_component_start_us = a3dGetTime();
@@ -9390,11 +9567,17 @@ static void ServerTick(ServerState* state) // FL-2957: main server tick — tick
             if (measure_players_breakdown)
                 physics_players_build_env_us += a3dGetTime() - step_component_start_us;
             MpStepState step_state = MpStepFromPhysicsState(&prev_state, ps->knockback);
+            memcpy(step_state.snow_slope, ps->snow_slope, sizeof(step_state.snow_slope));
+            step_state.on_snow = ps->on_snow;
             MpStepResult step_result = {};
             if (measure_players_breakdown)
                 step_component_start_us = a3dGetTime();
             const uint64_t player_step_once_start_us = a3dGetTime();
             step_state = MpStepOnce(step_state, step_input, step_env, &step_result);
+            memcpy(ps->snow_slope, step_state.snow_slope, sizeof(ps->snow_slope));
+            ps->on_snow = step_state.on_snow;
+            ps->on_skis = MpSkiInUse(step_input.ski, step_input.fly, runtime_mount, step_result.in_water);
+            ps->ski_pushing = ps->on_skis && step_state.player_stp >= 0;
             physics_player_step_once_us[i] += a3dGetTime() - player_step_once_start_us;
             physics_player_soup_items_max[i] = physics_player_soup_items_max[i] > step_result.debug_soup_items
                 ? physics_player_soup_items_max[i]

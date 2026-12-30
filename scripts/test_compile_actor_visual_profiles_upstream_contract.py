@@ -103,16 +103,17 @@ def test_server_dump_and_authored_bindings_cover_exact_same_keys() -> None:
     reachability, keys = compiler._server_reachable_keys()
     bindings = compiler._profile_bindings(reachability, keys)
     # 192 upstream full-player rows + 4 Wallace/Gromit custom rows + 9
-    # grandma/dracula/witch custom rows (3 fixed-player keys each).
-    assert len(keys) == 205
-    assert len(bindings) == 205
+    # grandma/dracula/witch custom rows (3 fixed-player keys each)
+    # + 48 rows on skis (24 + 16 of the full player, 2 of each fixed player).
+    assert len(keys) == 253
+    assert len(bindings) == 253
     assert sum(
         row.get("source_contract_kind", "upstream") == "upstream"
         for row in bindings.values()
     ) == 192
     assert sum(
         row.get("source_contract_kind") == "custom" for row in bindings.values()
-    ) == 13
+    ) == 61
     assert set(bindings) == {compiler._key_sort_tuple(key) for key in keys}
 
 

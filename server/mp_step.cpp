@@ -9,6 +9,7 @@
 
 #include "matrix.h"
 #include "facing_space.h"
+#include "mp_ski.h"
 #include "platform/time_backend.h"
 #include "physics_tick.h"
 
@@ -1840,6 +1841,47 @@ static bool MpStepSupportHeightInRange(const MpSoupCollector& collector, float w
 	return found;
 }
 
+// Raw height of the highest ground at a point that belongs to the same slope as the height `near`.
+// Only triangles, as tops of boxes are level.
+static bool MpStepSnowHeightAt(const MpSoupCollector& collector, float world_x, float world_y,
+	float near, float* out_height)
+{
+	const float x = world_x * collector.collect_mul_xy;
+	const float y = world_y * collector.collect_mul_xy;
+	bool found = false;
+	for (const MpSoupItem& item : collector.soup)
+	{
+		if (item.nrm[2] <= 0.25f)
+			continue;
+		const float* a = item.tri[0];
+		const float* b = item.tri[1];
+		const float* c = item.tri[2];
+		const float v0[2] = { b[0] - a[0], b[1] - a[1] };
+		const float v1[2] = { c[0] - a[0], c[1] - a[1] };
+		const float v2[2] = { x - a[0], y - a[1] };
+		const float d00 = v0[0] * v0[0] + v0[1] * v0[1];
+		const float d01 = v0[0] * v1[0] + v0[1] * v1[1];
+		const float d11 = v1[0] * v1[0] + v1[1] * v1[1];
+		const float d20 = v2[0] * v0[0] + v2[1] * v0[1];
+		const float d21 = v2[0] * v1[0] + v2[1] * v1[1];
+		const float denom = d00 * d11 - d01 * d01;
+		if (fabsf(denom) < 0.0000001f)
+			continue;
+		const float v = (d11 * d20 - d01 * d21) / denom;
+		const float w = (d00 * d21 - d01 * d20) / denom;
+		const float u = 1.0f - v - w;
+		if (fminf(u, fminf(v, w)) < -0.02f || fmaxf(u, fmaxf(v, w)) > 1.02f)
+			continue;
+		const float height = (u * a[2] + v * b[2] + w * c[2]) / collector.collect_mul_z;
+		if (MpSkiIsSlope(height - near) && (!found || height > *out_height))
+		{
+			*out_height = height;
+			found = true;
+		}
+	}
+	return found;
+}
+
 // FL-2957: H-P0 REFUTED — support_z delta=2.0 at spawn (-2.8,-73.6) is NOT from
 // bit-15 (HEIGHT_SCALE=16 would give delta=16). Root cause is a
 // SOUP-COLLECTION-VS-RESOLVED-POSITION mismatch:
@@ -2096,6 +2138,65 @@ MpStepEnv MpStepBuildEnv(Terrain* terrain,
 	return env;
 }
 
+// The slope below skis at `pos`, false in the air. Blocks count as level ground.
+static bool MpStepSnowSlope(const MpSoupCollector& collector, const float pos[3], float out_slope[2])
+{
+	MpSupportHit support = {};
+	if (!MpStepSupportHitInRange(collector, pos[0], pos[1],
+			pos[2] - kMpSkiHover, pos[2] + kMpSkiHover, &support))
+		return false;
+	out_slope[0] = 0.0f;
+	out_slope[1] = 0.0f;
+	if (support.source == MP_SUPPORT_PLACED_BLOCK)
+		return true;
+	float feet = support.z;
+	MpStepSnowHeightAt(collector, pos[0], pos[1], pos[2], &feet);
+	const float reach[4][2] = {
+		{ -kMpSkiReach, 0.0f }, { kMpSkiReach, 0.0f }, { 0.0f, -kMpSkiReach }, { 0.0f, kMpSkiReach },
+	};
+	float around[4];
+	for (int i = 0; i < 4; i++)
+	{
+		around[i] = feet;
+		MpStepSnowHeightAt(collector, pos[0] + reach[i][0], pos[1] + reach[i][1], feet, &around[i]);
+	}
+	MpSkiSlope(around, out_slope);
+	return true;
+}
+
+// Speed and facing of the next step on skis, along the ground. In the air nothing changes. Returns
+// whether the skier moves or wants to.
+static bool MpStepSkiGlide(MpStepState& next, const float wish[2], float dt, float xy_speed)
+{
+	const bool has_wish = wish[0] != 0.0f || wish[1] != 0.0f;
+	if (next.accum_contact < 1.0f)
+	{
+		next.player_stp = -1;
+		return has_wish || next.vel[0] != 0.0f || next.vel[1] != 0.0f;
+	}
+	const float level[2] = { 0.0f, 0.0f };
+	const float* slope = next.on_snow ? next.snow_slope : level;
+	MpSkiRun run = { { next.vel[0], next.vel[1] }, next.player_dir, false };
+	run = MpSkiGlide(run, wish, slope, dt);
+	next.player_dir = run.facing;
+	next.vel[0] = run.vel[0];
+	next.vel[1] = run.vel[1];
+	if (next.on_snow)
+		next.vel[2] = (slope[0] * run.vel[0] + slope[1] * run.vel[1]) * xy_speed * HEIGHT_SCALE;
+	if (run.pushing)
+	{
+		if (next.player_stp < 0)
+			next.player_stp = 0;
+		const float speed = sqrtf(run.vel[0] * run.vel[0] + run.vel[1] * run.vel[1]);
+		next.player_stp = (~(1 << 31)) & (next.player_stp + (int)(64.0f * speed));
+	}
+	else
+	{
+		next.player_stp = -1;
+	}
+	return has_wish || run.vel[0] != 0.0f || run.vel[1] != 0.0f;
+}
+
 MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 	const MpStepState& prev,
 	const MpStepInput& input,
@@ -2126,6 +2227,9 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 	if (input.y_force > 0.0f) iy++;
 	if (input.y_force < 0.0f) iy--;
 
+	const bool on_skis = MpSkiInUse(input.ski, input.fly, env.mount,
+		(next.water - next.pos[2]) / env.world_height);
+	bool gliding = false;
 	if (xy_len < 0.01f)
 	{
 		// FL-3858 ACTIVE: Idle facing now preserves last move direction instead
@@ -2160,10 +2264,16 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 		// drift. See facing_space.h::FacingMovementStep.
 		// FL-3858: This is a mechanical extraction only — formula, smoothing,
 		// and snap threshold are unchanged. Does NOT close FL-3858.
-		next.player_dir = FacingMovementStep(next.player_dir, move_dx_world, move_dy_world);
+		if (!on_skis)
+			next.player_dir = FacingMovementStep(next.player_dir, move_dx_world, move_dy_world);
 	}
 
-	if (ix || iy)
+	if (on_skis)
+	{
+		const float wish[2] = { move_dx_world * xy_len, move_dy_world * xy_len };
+		gliding = MpStepSkiGlide(next, wish, dt, env.xy_speed);
+	}
+	else if (ix || iy)
 	{
 		float cs = cosf(next.slope);
 		next.vel[0] += dt * move_dx_world * cs;
@@ -2173,7 +2283,11 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 	float sqr_vel_xy = next.vel[0] * next.vel[0] + next.vel[1] * next.vel[1];
 	float xy_vel = 0.0f;
 	int prev_step = (next.player_stp + 3 * 1024) & (8 * 1024 - 1);
-	if (sqr_vel_xy < 1.0f && !ix && !iy)
+	if (on_skis)
+	{
+		xy_vel = sqrtf(sqr_vel_xy);
+	}
+	else if (sqr_vel_xy < 1.0f && !ix && !iy)
 	{
 		next.vel[0] = 0.0f;
 		next.vel[1] = 0.0f;
@@ -2774,7 +2888,7 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 	// FL-641 / FL-1639: write back whenever intent exists OR collision/support resolution
 	// materially moved the actor. Tightening this to input-only revives the spent pattern
 	// where idle-frame recovery is dropped and remote Z jitter becomes visible gameplay.
-	if (ix || iy || contact_normal_z <= 0.0f ||
+	if (ix || iy || gliding || contact_normal_z <= 0.0f ||
 		fabsf(next.vel[0]) > 0.1f || fabsf(next.vel[1]) > 0.1f || fabsf(next.vel[2]) > 1.6f)
 	{
 		result.debug_writeback_applied = true;
@@ -3070,6 +3184,8 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 	if (res > 1.0f)
 		res = 1.0f;
 	result.in_water = res;
+
+	next.on_snow = on_skis && MpStepSnowSlope(*support_collector, next.pos, next.snow_slope);
 
 	const uint64_t material_votes_start_us = a3dGetTime();
 	int mat = next.mat;

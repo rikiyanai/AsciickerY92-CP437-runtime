@@ -33,6 +33,8 @@ SKINS = {"grandma": (203, 104), "dracula": (204, 105), "witch": (205, 106)}
 # presentation kind -> sheet part. 601 (ATTACK) reuses the body sheet because
 # no attack sheet exists; see docs/FAILURE_LOG.md P0C-09.
 KIND_SHEET = {600: "body", 601: "body", 602: "plydie"}
+# On skis, see test_ski_visuals.py.
+SKI_KINDS = {605, 606}
 FIXED_PLAYER_POLICY = 1
 
 
@@ -81,18 +83,18 @@ def test_catalog_declares_fixed_player_profiles() -> None:
         assert profile["starter_entries"] == []
 
 
-def test_reachable_keys_are_exactly_three_bare_kinds_per_skin() -> None:
+def test_reachable_keys_are_exactly_five_bare_kinds_per_skin() -> None:
     reach = _json("assets/actor_visual_profiles/current/server_reachable_keys.json")
-    assert reach["reachable_key_count"] == len(reach["reachable_keys"]) == 205
+    assert reach["reachable_key_count"] == len(reach["reachable_keys"]) == 253
     for _name, (_profile_id, skin_id) in SKINS.items():
         keys = [row["key"] for row in reach["reachable_keys"] if row["key"]["skin_id"] == skin_id]
-        assert sorted(key["presentation_kind_id"] for key in keys) == [600, 601, 602]
+        assert sorted(key["presentation_kind_id"] for key in keys) == [600, 601, 602, 605, 606]
         assert all(_is_bare_key(key) and key["future_slots"] == [] for key in keys)
 
 
 def test_custom_contract_and_bindings_bind_body_and_plydie_sheets() -> None:
     contract = _json("assets/actor_visual_profiles/source/custom_source_contract.json")
-    assert contract["entry_count"] == len(contract["entries"]) == 8
+    assert contract["entry_count"] == len(contract["entries"]) == 44
     entries = {entry["source_xp"]: entry for entry in contract["entries"]}
     for name, digest in SKIN_ASSETS.items():
         entry = entries[f"assets/sprites/{name}"]
@@ -104,7 +106,7 @@ def test_custom_contract_and_bindings_bind_body_and_plydie_sheets() -> None:
 
     bindings = _json("assets/actor_visual_profiles/source/profile_bindings.json")
     reach = _json("assets/actor_visual_profiles/current/server_reachable_keys.json")
-    assert bindings["row_count"] == len(bindings["rows"]) == 205
+    assert bindings["row_count"] == len(bindings["rows"]) == 253
     assert bindings["server_reachability_hash"] == reach["server_reachability_hash"]
     for name, (_profile_id, skin_id) in SKINS.items():
         rows = {
@@ -112,7 +114,7 @@ def test_custom_contract_and_bindings_bind_body_and_plydie_sheets() -> None:
             for row in bindings["rows"]
             if row["key"]["skin_id"] == skin_id
         }
-        assert set(rows) == set(KIND_SHEET)
+        assert set(rows) == set(KIND_SHEET) | SKI_KINDS
         for kind, part in KIND_SHEET.items():
             row = rows[kind]
             assert row["profile_id"] == f"{name}_p{kind}_m0"
@@ -129,7 +131,7 @@ def test_generated_table_and_provenance_contain_spooky_rows() -> None:
         encoding="utf-8"
     )
     provenance = _json("assets/actor_visual_profiles/current/actor_visual_profile_provenance.json")
-    assert provenance["row_count"] == 205
+    assert provenance["row_count"] == 253
     provenance_ids = {row["profile_id"] for row in provenance["rows"]}
     for name in SKINS:
         for kind in KIND_SHEET:

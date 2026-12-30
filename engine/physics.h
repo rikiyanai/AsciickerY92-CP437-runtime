@@ -77,6 +77,9 @@ struct PhysicsIO
     // Set by game.cpp for flying mounts (bees) or debug fly mode.
     bool fly;       // INPUT: Fly mode enabled (set by game)
 
+    // Skis are on. The server glides instead of walking, see server/mp_ski.h.
+    bool ski;       // INPUT: On skis (set by game)
+
 	// WHY impulses: Accumulated forces from combat knockback, collisions, etc.
 	// Game accumulates impulses (e.g., hit by enemy adds impulse), physics applies
 	// and drains them over multiple frames (impulse *= 0.5 each frame until negligible).

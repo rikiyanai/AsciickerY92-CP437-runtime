@@ -59,6 +59,9 @@ ACTOR_STYLE_DEFAULT = 0
 PRESENTATION_IDLE_WALK = 600
 PRESENTATION_ATTACK = 601
 PRESENTATION_DEATH = 602
+PRESENTATION_SKI = 605
+# Standing and moving have animations of their own, and both go on for ever.
+LOCOMOTION_PRESENTATIONS = (PRESENTATION_IDLE_WALK, PRESENTATION_SKI)
 LOCOMOTION_NONE = 0
 LOCOMOTION_IDLE = 1
 LOCOMOTION_MOVING = 2
@@ -1249,7 +1252,7 @@ def _locomotion_anim_track_for_sprite(
         attack_track = _first_multi_frame_anim(sprite)
         return [attack_track, attack_track, attack_track, attack_track]
 
-    if presentation != PRESENTATION_IDLE_WALK:
+    if presentation not in LOCOMOTION_PRESENTATIONS:
         return [0, 0, 0, 0]
 
     moving_track = _first_multi_frame_anim(sprite)
@@ -1267,7 +1270,7 @@ def _steady_frame_index_for_sprite(
     presentation: int,
     resolver_outcome: str,
 ) -> int:
-    if presentation == PRESENTATION_IDLE_WALK:
+    if presentation in LOCOMOTION_PRESENTATIONS:
         return 0
     if presentation == PRESENTATION_DEATH:
         return 0
@@ -1548,7 +1551,7 @@ def _profile_for_binding(
         "atlas_frames": target_sprite.atlas_frames,
         "playback": (
             "loop"
-            if presentation == PRESENTATION_IDLE_WALK
+            if presentation in LOCOMOTION_PRESENTATIONS
             or composition_kind == "y9_extension_bee_attack_sword"
             else "reverse_clamp"
             if presentation == PRESENTATION_DEATH

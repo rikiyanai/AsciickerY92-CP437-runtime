@@ -63,6 +63,9 @@ struct COMBAT_STATE { enum
 #define APPEARANCE_PRESENTATION_KIND_IDLE_WALK 600
 #define APPEARANCE_PRESENTATION_KIND_ATTACK    601
 #define APPEARANCE_PRESENTATION_KIND_DEATH     602
+// The appearance bundle has 603 for items in the world and 604 for those in the inventory.
+#define APPEARANCE_PRESENTATION_KIND_SKI        605 // IDLE_WALK on skis: gliding or pushing
+#define APPEARANCE_PRESENTATION_KIND_SKI_ATTACK 606 // ATTACK on skis
 
 #define APPEARANCE_STATE_V2_MAX_ENTRIES 8
 
@@ -75,6 +78,11 @@ struct COMBAT_STATE { enum
 #define APPEARANCE_ITEM_STATE_PLACED   0x0008
 #define APPEARANCE_ITEM_STATE_COLLIDABLE 0x0010
 #define APPEARANCE_ITEM_STATE_EXPLICIT_PICKUP_ONLY 0x0020
+// Quarter turns of a placed block, counterclockwise. The Rust game sends the same.
+#define APPEARANCE_ITEM_STATE_TURN_MASK 0x00C0
+#define APPEARANCE_ITEM_STATE_TURN_SHIFT 6
+// A block of the solo server, which is placed by the rules of server/placed_block_rules.h.
+#define APPEARANCE_ITEM_STATE_SOLO_BLOCK 0x0100
 
 #define APPEARANCE_VARIATION_DEFAULT 0
 #define APPEARANCE_VARIATION_CROSSBOW 1

@@ -406,7 +406,9 @@ static inline Sprite* ResolveAuthoritativeItemActorVisualSprite(
 		return 0;
 	}
 	const char* path =
-		world_sprite ? item->world_sprite_path : item->inventory_sprite_path;
+		world_sprite
+			? AppearanceCatalogItemWorldSprite(item, state->visual_style_id)
+			: AppearanceCatalogItemInventorySprite(item, state->visual_style_id);
 	if (!path || !path[0])
 	{
 		if (out_failure_reason)
