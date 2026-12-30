@@ -2681,7 +2681,7 @@ void Game::MoveContact(int id, int x, int y)
 		int from[2] = { con->drag_from[0], con->drag_from[1] };
 		int to[2] = { x, y };
 		ScreenToCell(from); ScreenToCell(to);
-		if (MinimapSwipeLeft(to[0]-from[0], to[1]-from[1])) ui.show_minimap = false;
+		if (MinimapHorizontalSwipe(to[0]-from[0], to[1]-from[1])) ui.show_minimap = false;
 		return;
 	}
 

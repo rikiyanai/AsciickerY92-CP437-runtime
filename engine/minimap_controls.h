@@ -9,4 +9,9 @@ inline MinimapBounds RuntimeMinimapBounds(int width,int height,bool expanded) {
  if (expanded) return width>=MINIMAP_CELLS_W+10 && height>=MINIMAP_CELLS_H+8 ? MinimapBounds{width-MINIMAP_CELLS_W-2,0,MINIMAP_CELLS_W+2,MINIMAP_CELLS_H+4} : MinimapBounds{0,0,0,0};
  return width>=10 && height>=4 ? MinimapBounds{width-10,1,8,3} : MinimapBounds{0,0,0,0};
 }
-inline bool MinimapSwipeLeft(int dx,int dy) { return dx<=-3 && -dx>(dy<0?-dy:dy); }
+// Dismiss in either horizontal direction; a vertical scroll or a tap is not a swipe.
+inline bool MinimapHorizontalSwipe(int dx,int dy) {
+ const int horizontal = dx < 0 ? -dx : dx;
+ const int vertical = dy < 0 ? -dy : dy;
+ return horizontal >= 3 && horizontal > vertical;
+}
