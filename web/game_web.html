@@ -2231,7 +2231,7 @@
         ak_authoritative_bootstrap_started_at = 0;
         SetMpStage(joined ? "hard_disconnected" : "connect_failed").fail_reason = ak_disconnect_reason;
         document.title = (joined ? "MULTIPLAYER DISCONNECTED: " : "MULTIPLAYER FAILED: ") + ak_disconnect_reason;
-        if (_rafId) { cancelAnimationFrame(_rafId); _rafId = 0; }
+        stopGameFrame();
         try {
           if (ak_connection) {
             ak_connection.onclose = null;
@@ -4203,7 +4203,7 @@
           SetMpStage(joined ? "hard_disconnected" : "connect_failed").fail_reason = ak_disconnect_reason;
           document.title = (joined ? "MULTIPLAYER DISCONNECTED: " : "MULTIPLAYER FAILED: ") + reason + " — " + ws_url;
           console.error((joined ? "ws disconnected: " : "ws connection FAILED: ") + reason + " url=" + ws_url);
-          if (_rafId) { cancelAnimationFrame(_rafId); _rafId = 0; }
+          stopGameFrame();
           console.warn("[FL933-JS-JOIN-DISCONNECT] kind=hard reason=" + String(reason || "unknown") + " joined=" + (joined ? 1 : 0) + " stage=" + (EnsureMpState().stage || "unknown"));
           FL933LogJoinDisconnectCall("hard", reason, joined);
           ShowLoginOverlay((joined ? "MULTIPLAYER DISCONNECTED: " : "MULTIPLAYER FAILED: ") + reason + ". Reconnect required.");
@@ -4579,7 +4579,7 @@
                 if (!FinishAuthoritativeBootstrap())
                   console.log("[GAME_STATE] BOOTSTRAP_PENDING");
                 window.__ak_diag.rafScheduledAfterJoin = 1;
-                _rafId = window.requestAnimationFrame(AsciickerLoop);
+                scheduleGameFrame();
                 UpdatePlayersProbe();
                 return;
               }
@@ -4873,6 +4873,52 @@
       // 6. Binds the current font atlas as TEXTURE1 and draws a full-screen quad.
       var _raf_count = 0;
       var _rafId = 0;
+      // Some visible Chrome windows receive only one animation callback per
+      // second. Keep input and solo simulation connected while the user plays.
+      // Leave one rAF pending so display pacing takes over again immediately.
+      var _gameTimer = null;
+      var _lastGameFrame = -Infinity;
+      function stopGameFrame() {
+        if (_rafId) window.cancelAnimationFrame(_rafId);
+        _rafId = 0;
+        if (_gameTimer !== null) clearTimeout(_gameTimer);
+        _gameTimer = null;
+      }
+      function gameTimer() {
+        _gameTimer = null;
+        if (!_rafId || ak_hard_disconnected) return;
+        if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+        var now = performance.now();
+        _lastGameFrame = now;
+        AsciickerLoop(now);
+      }
+      function displayGameFrame(tm) {
+        _rafId = 0;
+        if (_gameTimer !== null) clearTimeout(_gameTimer);
+        _gameTimer = null;
+        if (ak_hard_disconnected) return;
+        // A delayed display callback can carry an older timestamp than the
+        // timer update. Do not advance twice for the same frame.
+        if (tm - _lastGameFrame < 4) {
+          scheduleGameFrame();
+          return;
+        }
+        AsciickerLoop(tm);
+      }
+      function scheduleGameFrame() {
+        if (ak_hard_disconnected || _gameTimer !== null) return;
+        var waiting = !!_rafId;
+        if (!waiting) _rafId = window.requestAnimationFrame(displayGameFrame);
+        if (document.visibilityState === "visible" && document.hasFocus())
+          _gameTimer = setTimeout(gameTimer, waiting ? 33 : 100);
+      }
+      function resumeGameFrames() {
+        if (_rafId && _gameTimer === null) scheduleGameFrame();
+      }
+      window.addEventListener("focus", resumeGameFrames);
+      document.addEventListener("visibilitychange", resumeGameFrames);
+      // End game frame scheduling.
+
       window.__ak_diag = window.__ak_diag || {
         raf: 0,
         crashes: 0,
@@ -5074,7 +5120,7 @@
 	                  InvokeHardDisconnect("authoritative bootstrap timeout after " +
 	                    (Date.now() - ak_authoritative_bootstrap_started_at) + "ms", true);
 	                  if (!ak_hard_disconnected)
-	                    _rafId = window.requestAnimationFrame(AsciickerLoop);
+	                    scheduleGameFrame();
 	                  return;
 	                }
 	              }
@@ -5127,7 +5173,7 @@
           window.__ak_diag.lastRenderStage = stageCode;
           console.error("RENDER CRASHED after " + renderMs.toFixed(0) + "ms: " + e.message + "\n" + e.stack);
           document.title = "CRASH #" + window.__ak_diag.crashes + " S" + (stageCode === null ? "?" : stageCode) + ": " + e.message;
-          _rafId = window.requestAnimationFrame(AsciickerLoop);
+          scheduleGameFrame();
           return;
         }
         var renderMs = performance.now() - renderT0;
@@ -5163,7 +5209,7 @@
           if (AK_DEBUG_ISOLATION) {
             console.log('[WebGL DEBUG] Render returned null or HEAP missing. mem=', mem, 'HEAPU8=', Module.HEAPU8);
           }
-          _rafId = window.requestAnimationFrame(AsciickerLoop);
+          scheduleGameFrame();
           return;
         }
 
@@ -5358,12 +5404,12 @@
         window.__ak_diag.renderUploadDrawUs = Math.max(0, Math.round((uploadDrawT1 - uploadDrawT0) * 1000));
         window.__ak_diag.renderPostWasmUs = Math.max(0, Math.round((uploadDrawT1 - renderReturnT) * 1000));
 
-        _rafId = window.requestAnimationFrame(AsciickerLoop);
+        scheduleGameFrame();
         } catch (e) {
           window.__ak_diag.crashes++;
           window.__ak_diag.lastErr = e.message;
           console.error("LOOP CRASHED: " + e.message + "\\n" + e.stack);
-          _rafId = window.requestAnimationFrame(AsciickerLoop);
+          scheduleGameFrame();
         }
       }
 
@@ -6700,7 +6746,7 @@
             ak_joined = false;
             ak_hard_disconnected = false;
             if (!_rafId)
-              _rafId = window.requestAnimationFrame(AsciickerLoop);
+              scheduleGameFrame();
             window.__ak_fl4131_offline_proof_started = true;
             console.log("[FL-4131 D] offline renderer proof started");
           } catch (e) {
