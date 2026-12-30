@@ -36,6 +36,7 @@
       }
       return result;
     }
+    var directories = new Set();
     var decoder = new TextDecoder();
     if (decoder.decode(await read(5)) !== "AKMP1") throw Error("Invalid map pack");
     for (;;) {
@@ -46,8 +47,14 @@
       if (nameSize > 4096 || size > 256 * 1024 * 1024) throw Error("Invalid map entry");
       var name = decoder.decode(await read(nameSize));
       if (!/^assets\/(a3d|meshes)\/[\w./ -]+$/.test(name) || name.includes("..")) throw Error("Invalid map path");
-      fs.mkdirTree(name.slice(0, name.lastIndexOf("/")));
-      fs.writeFile(name, await read(size));
+      var dir = name.slice(0, name.lastIndexOf("/"));
+      if (!directories.has(dir)) {
+        fs.mkdirTree(dir);
+        directories.add(dir);
+      }
+      // read() allocates a dedicated array for each file. MEMFS can keep it
+      // without a second copy of the town in both the client and solo worker.
+      fs.writeFile(name, await read(size), { canOwn: true });
     }
   }
   scope.AK_MAPS = { maps: maps, selected: selected, install: install };

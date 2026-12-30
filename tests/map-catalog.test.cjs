@@ -48,3 +48,20 @@ test("unsafe paths and incomplete entries fail", async () => {
   const bad = setup(zlib.gzipSync(Buffer.from("AKMP1abc")));
   await assert.rejects(bad.maps.install("garden", bad.fs), /Truncated map pack/);
 });
+
+test("town meshes have independent storage and share directory setup", async () => {
+  const entries = [["assets/meshes/a.akm", "first"], ["assets/meshes/b.akm", "second"]];
+  const t = setup(pack(entries));
+  const stored = [], dirs = [];
+  await t.maps.install("numabe", {
+    mkdirTree(dir) { dirs.push(dir); },
+    writeFile(name, data, opts) {
+      assert.equal(opts.canOwn, true);
+      assert.equal(data.buffer.byteLength, data.byteLength);
+      stored.push(data);
+    }
+  });
+  assert.deepEqual(dirs, ["assets/meshes"]);
+  assert.notEqual(stored[0].buffer, stored[1].buffer);
+  assert.deepEqual(stored.map(b => Buffer.from(b).toString()), ["first", "second"]);
+});
