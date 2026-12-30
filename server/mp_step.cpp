@@ -623,6 +623,12 @@ static uint32_t MpDebugMilliU(double value)
 						best_sign = 1.0f;
 					}
 				}
+				// Already touching or overlapping the expanded box. Only motion
+				// deeper into its nearest face needs resolution. Re-reporting a
+				// tangent at t=0 exhausts every slide iteration on the same face
+				// and prevents both leaving the wall and finding the floor.
+				if (sphere_vel[best_axis] * best_sign >= 0.0f)
+					return 2.0f;
 				enter_t = 0.0f;
 				enter_normal[0] = 0.0f;
 				enter_normal[1] = 0.0f;

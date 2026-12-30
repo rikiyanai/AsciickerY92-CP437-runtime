@@ -1,0 +1,77 @@
+// Run after scripts/build-pages.sh with Node 22: node tests/solo_moon_reverse.cjs [.web]
+// Walk left into the first Moon outcrop, release, then reverse at the default camera yaw.
+// Drive the same worker and packets as single player, without setting player position.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const root = path.resolve(process.argv[2] || '.web');
+const engine = path.join(__dirname, '..', 'engine');
+const table = fs.readFileSync(path.join(engine, 'actor_visual_profile_table.generated.h'), 'utf8');
+const schema = fs.readFileSync(path.join(engine, 'actor_visual_profile.h'), 'utf8');
+const join = Buffer.alloc(504);
+join[0] = 71; // G, STRUCT_REQ_JOIN_V2
+join.writeUInt16LE(Number(schema.match(/ACTOR_VISUAL_COMPILED_SCHEMA_VERSION\s*=\s*(\d+)/)[1]), 1);
+for (const [offset, key] of [[3,'COMPILED_TABLE_SHA256'],[68,'IDS_SHA256'],[133,'GLYPH_MANIFEST_SHA256'],
+                             [198,'CONTENT_PACK_ID'],[358,'LUT_SHA256'],[423,'PAGE_ATLAS_CHAIN_SHA256']]) {
+  const field = table.match(new RegExp('ACTOR_VISUAL_PROFILE_' + key + ' = "([^"]*)"'));
+  assert(field, key);
+  join.write(field[1], offset);
+}
+join.write('walker', 327);
+
+let clock = 1000, state, ack;
+Object.defineProperty(performance, 'now', {value: () => clock});
+function snapshot(packet) {
+  const b = Buffer.from(packet);
+  if (b[0] !== 98 && b[0] !== 113) return;
+  ack = Buffer.from([65, 0, b[2], b[3]]);
+  const stride = b.readUInt16LE(10);
+  assert.equal(stride, 88);
+  for (let p = 12; p + stride <= b.length; p += stride) {
+    if (b.readUInt16LE(p) === 0)
+      state = {tick:b.readUInt32LE(4), x:b.readFloatLE(p+10), y:b.readFloatLE(p+14), seq:b.readUInt16LE(p+38)};
+  }
+}
+function run() {
+  clearInterval(tickTimer);
+  receive(2, join);
+  let stop, seq = 0;
+  for (let i = 0; i < 550; i++) {
+    clock += 8;
+    if (ack) { receive(2, ack); ack = null; }
+    if (i % 2 === 0) {
+      const t = state?.tick || 0;
+      const move = Buffer.alloc(9);
+      move[0] = 77; // M
+      move.writeInt8(t >= 15 && t < 37 ? -127 : t >= 78 ? 127 : 0, 1);
+      move.writeInt16LE(-5740, 5);
+      move.writeUInt16LE(++seq, 7);
+      receive(2, move);
+      if (t < 78) stop = state;
+    }
+    step();
+  }
+  console.log({stop, state});
+  assert(stop && stop.x < -12 && stop.y > -65, 'did not reach the outcrop');
+  assert(stop.y < -57, 'passed through the outcrop');
+  assert(state.seq > stop.seq + 50, 'reverse was not processed');
+  assert(state.x > stop.x + 5 && state.y < stop.y - 5, 'stuck on Moon after reversing');
+  process.exit(0);
+}
+const read = name => fs.readFileSync(path.join(root, name.split('?')[0]));
+function load(name) { vm.runInThisContext(read(name).toString(), {filename:name}); }
+Object.assign(globalThis, {
+  self: globalThis, location: {href:'https://localhost/solo-worker.js', search:''},
+  importScripts: load,
+  fetch: async name => new Response(read(name), {headers:{
+    'Content-Type':name.includes('.wasm') ? 'application/wasm' : 'application/octet-stream'}}),
+  postMessage(m) {
+    if (m.type === 'close') { console.error(m); process.exit(1); }
+    if (m.type === 'open') setImmediate(run);
+    if (m.type === 'data') snapshot(m.data);
+  }
+});
+load('solo-worker.js');
+onmessage({data:{type:'start', version:'test', map:AK_MAPS.maps.find(x => x.id === 'moon').path}});
+setTimeout(() => { throw Error('solo worker did not start'); }, 30000);
