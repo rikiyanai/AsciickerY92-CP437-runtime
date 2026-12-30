@@ -339,10 +339,14 @@ static bool PreviewTM(uint16_t id, double tm[16])
 	ClientView view;
 	memcpy(view.game->player.pos, Me().pos, sizeof(float) * 3);
 	view.game->player.dir = Me().dir;
-	view.Update();
+	view.Draw("");
 	const AuthoritativeItemState* item = view.Items();
 	while (item->item_id != id)
 		item++;
+	// A finger on the block places it.
+	const AuthoritativeHeldPreviewMobileContact& tap = view.frame->held_preview_mobile_contact;
+	CHECK(tap.valid && tap.item_id == id && tap.cell_x1 - tap.cell_x0 == 8 && tap.cell_y1 - tap.cell_y0 == 8,
+		"%d cannot be tapped", id);
 	const AuthoritativeItemServerState::ItemVisual& visual = view.Visual(item);
 	return visual.mesh_inst && !(GetInstFlags(visual.inst) & INST_VISIBLE) && GetInstTM(visual.mesh_inst, tm);
 }
@@ -440,11 +444,13 @@ int main(int argc, char* argv[])
 		// Straight at it from the south, along the world and not along what the player sees.
 		Stand(item.pos[0], item.pos[1] - 9.0f, ground(item.pos[0], item.pos[1] - 9.0f) + 1.0f, 180.0f);
 		Me().input_yaw = 0.0f;
-		float highest = -1e9f;
+		float highest = -1e9f, clearance = 0.0f;
 		for (int i = 0; i < 14; i++)
 		{
 			Walk(96, 0, 127);
 			highest = fmaxf(highest, Me().pos[2]);
+			const float floor_z = ground(Me().pos[0], Me().pos[1]);
+			clearance = fmaxf(clearance, Me().pos[2] - fmaxf(item.pos[2] + shape->height, floor_z));
 		}
 		const float way = Me().pos[1] - item.pos[1];
 		const float top = item.pos[2] + shape->height;
@@ -457,7 +463,12 @@ int main(int argc, char* argv[])
 		if (!strcmp(slug, "yy_doorway"))
 			CHECK(highest < top - 64.0f, "%s: over it", slug);
 		if (!strcmp(slug, "yy_steps") || !strcmp(slug, "yy_slab") || !strcmp(slug, "legacy_yy_block"))
+		{
 			CHECK(highest > top - 4.0f, "%s: not on it: %f below", slug, top - highest);
+			// Numabe rises beyond the block. Measure above both the top and the
+			// terrain, allowing at most one implicit step and the support epsilon.
+			CHECK(clearance <= 25.0f, "%s: launched %f above support", slug, clearance);
+		}
 
 		// From a corner, which is too far from the middle for things that lie around.
 		Stand(item.pos[0] + shape->half_width + 2.0f, item.pos[1] + (shape->half_width == 4.0f && strcmp(slug, "yy_wall") && strcmp(slug, "yy_doorway") ? 6.0f : 1.0f), item.pos[2] + 2.0f, 0.0f);

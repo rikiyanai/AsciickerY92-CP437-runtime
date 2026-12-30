@@ -2176,13 +2176,21 @@ static bool MpStepSkiGlide(MpStepState& next, const float wish[2], float dt, flo
 	}
 	const float level[2] = { 0.0f, 0.0f };
 	const float* slope = next.on_snow ? next.snow_slope : level;
+	const bool was_still = next.vel[0] == 0.0f && next.vel[1] == 0.0f;
 	MpSkiRun run = { { next.vel[0], next.vel[1] }, next.player_dir, false };
 	run = MpSkiGlide(run, wish, slope, dt);
 	next.player_dir = run.facing;
 	next.vel[0] = run.vel[0];
 	next.vel[1] = run.vel[1];
 	if (next.on_snow)
+	{
 		next.vel[2] = (slope[0] * run.vel[0] + slope[1] * run.vel[1]) * xy_speed * HEIGHT_SCALE;
+		// The body touches the ground. A first short way right along it can hit the ground again in
+		// each try of the sweep, and then the skis would never start. The snap to the ground takes
+		// this back in the same step. The Rust game slides on in its sweep instead.
+		if (was_still && (run.vel[0] != 0.0f || run.vel[1] != 0.0f))
+			next.vel[2] += kMpSkiStartLift;
+	}
 	if (run.pushing)
 	{
 		if (next.player_stp < 0)
@@ -2542,6 +2550,7 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 		int iters_left = 10;
 		bool jump_requested = input.jump;
 		bool step_assist_attempted = false;
+		float step_correction = 0.0f;
 		const bool fl4137_launch_diag = MpStepEnvFlag("FL4137_LAUNCH_DIAG");
 		const char* fl4137_last_collision_kind = "none";
 		float fl4137_last_collision_time = 2.0f;
@@ -2829,6 +2838,7 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 			if (step_support_found &&
 				lifted_step_height > current_world_z + kMpStepAssistMinRise)
 			{
+				step_correction = lifted_step_height - current_world_z;
 				sphere_pos[2] =
 					(lifted_step_height + env.world_height * 0.5f) * collector.collect_mul_z;
 				if (sphere_vel[2] < 0.0f)
@@ -2877,7 +2887,9 @@ MpStepState MpStepOnce( // FL-2957: physics step — tick cost owner
 	result.debug_resolved_pos_z = pos[2];
 	next.vel[0] = (pos[0] - next.pos[0]) / (env.xy_speed * dt);
 	next.vel[1] = (pos[1] - next.pos[1]) / (env.xy_speed * dt);
-	next.vel[2] = (pos[2] - next.pos[2]) / dt;
+	// Stepping onto a ledge adjusts position. Feeding that correction back
+	// into vertical velocity would launch a walker on the following frame.
+	next.vel[2] = (pos[2] - next.pos[2] - step_correction) / dt;
 	float adz = fmaxf(0.0f, next.vel[2]) / HEIGHT_SCALE * 4.0f;
 	float adxy = env.xy_speed * sqrtf(next.vel[0] * next.vel[0] + next.vel[1] * next.vel[1]);
 	next.slope = atan2f(adz, adxy);

@@ -18,8 +18,13 @@ server in the page; each map downloads only when selected.
 | A / Arrow Left | Strafe left |
 | D / Arrow Right | Strafe right |
 | Space | Jump |
+| J | Put skis on or take them off |
 | Q / F1 / Page Up / Delete | Rotate camera left |
 | E / F2 / Page Down / Insert | Rotate camera right |
+
+On skis you glide: forward pushes, left and right turn, and pulling back brakes.
+Slopes pull you down. Skis do nothing while you ride, fly or swim. On touch
+screens tap **SKI**, and **WALK** to take them off.
 
 ### Chat
 

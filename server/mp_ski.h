@@ -48,6 +48,8 @@ static constexpr float kMpSkiReach = 1.0f;
 // Raw height from the ground up to which skis are on it. On a slope the middle of the body is
 // higher above the ground than its lowest point.
 static constexpr float kMpSkiHover = 12.0f;
+// Raw height per frame, only in the first step from rest. See MpStepSkiGlide.
+static constexpr float kMpSkiStartLift = 2.0f;
 // HEIGHT_SCALE of engine/terrain.h.
 static constexpr float kMpSkiHeightScale = 16.0f;
 
