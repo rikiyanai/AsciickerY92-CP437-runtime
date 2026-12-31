@@ -30,6 +30,7 @@ static constexpr AppearanceSelectableSkinDef kAppearanceSelectableSkins[] = {
 	{"grandma", APPEARANCE_CATALOG_GRANDMA_PROFILE_ID},
 	{"dracula", APPEARANCE_CATALOG_DRACULA_PROFILE_ID},
 	{"witch", APPEARANCE_CATALOG_WITCH_PROFILE_ID},
+	{"cooker", APPEARANCE_CATALOG_COOKER_PROFILE_ID},
 };
 static constexpr int kAppearanceSelectableSkinCount =
 	sizeof(kAppearanceSelectableSkins) / sizeof(kAppearanceSelectableSkins[0]);
