@@ -5347,8 +5347,14 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id)
     npc->presentation_kind_id = APPEARANCE_PRESENTATION_KIND_IDLE_WALK;
     npc->presentation_started_tick = state->tick;
     npc->last_swing_presentation_kind_id = APPEARANCE_PRESENTATION_KIND_IDLE_WALK;
+#ifdef ASCIICKER_SOLO_WEB
+    const float side_yaw = owner->input_yaw * (float)(M_PI / 180.0);
+    npc->pos[0] = owner->pos[0] + 7.0f * cosf(side_yaw);
+    npc->pos[1] = owner->pos[1] + 7.0f * sinf(side_yaw);
+#else
     npc->pos[0] = owner->pos[0] - 4.0f;
     npc->pos[1] = owner->pos[1] - 3.0f;
+#endif
     npc->pos[2] = SvrSampleTerrainHeight(
         state->terrain, npc->pos[0], npc->pos[1], owner->pos[2]);
     memcpy(npc->spawn_pos, npc->pos, sizeof(npc->pos));
@@ -8352,8 +8358,14 @@ static void SvrUpdateNpcAI(ServerState* state)
             float dist = sqrtf(dx * dx + dy * dy);
             if (dist > 60.0f)
             {
+#ifdef ASCIICKER_SOLO_WEB
+                const float side_yaw = owner->input_yaw * (float)(M_PI / 180.0);
+                npc->pos[0] = owner->pos[0] + 7.0f * cosf(side_yaw);
+                npc->pos[1] = owner->pos[1] + 7.0f * sinf(side_yaw);
+#else
                 npc->pos[0] = owner->pos[0] - 4.0f;
                 npc->pos[1] = owner->pos[1] - 3.0f;
+#endif
                 npc->pos[2] = SvrSampleTerrainHeight(
                     state->terrain, npc->pos[0], npc->pos[1], owner->pos[2]);
                 if (npc->physics)
@@ -8363,9 +8375,9 @@ static void SvrUpdateNpcAI(ServerState* state)
                     memcpy(command.pos, npc->pos, sizeof(command.pos));
                     PhysicsTeleport(npc->physics, command);
                 }
-                dx = 4.0f;
-                dy = 3.0f;
-                dist = 5.0f;
+                dx = owner->pos[0] - npc->pos[0];
+                dy = owner->pos[1] - npc->pos[1];
+                dist = sqrtf(dx * dx + dy * dy);
             }
 #ifdef ASCIICKER_SOLO_WEB
             // Radial spacing can still put both actors on the same screen

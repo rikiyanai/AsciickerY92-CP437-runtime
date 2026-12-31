@@ -1,4 +1,4 @@
-// render_internal.h — Internal render struct definitions
+// render_internal.h â€” Internal render struct definitions
 //
 // PURPOSE: Shared type definitions for engine/render.cpp and split slices.
 // Contains internal struct definitions (Sample, SampleBuffer, SpriteRenderBuf,
@@ -163,6 +163,19 @@ struct Renderer
     // perspective test
     float view_dir[3];
     float view_pos[3];
+    bool cutaway_mesh;
+    static bool Scenery(const char* name)
+    {
+        return name && (strstr(name, "tree") || strstr(name, "canopy") ||
+                        strstr(name, "toy_rocket_ship.akm"));
+    }
+    // Sample space, relative to the camera target at the player's feet.
+    bool InOpening(int x, int y) const
+    {
+        x -= (int)view_ofs[0];
+        y -= (int)view_ofs[1] + 10;
+        return 2*x*x + y*y <= 225;
+    }
     float view_ofs[2]; // dw/2 + shift[0]*2, dh/2 + shift[1]*2
     float focal;
 

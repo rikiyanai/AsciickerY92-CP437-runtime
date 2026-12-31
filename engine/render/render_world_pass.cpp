@@ -1,4 +1,4 @@
-// render_world_pass.cpp — World/mesh/patch rendering pipeline
+// render_world_pass.cpp â€” World/mesh/patch rendering pipeline
 //
 // Extracted from engine/render.cpp.
 // SEE ALSO: render.h, render_internal.h
@@ -143,7 +143,7 @@ static int create_auto_mat(uint8_t mat[])
 	return 1;
 }
 
-// WHY RenderFace: Callback for QueryMesh — receives a single triangle face
+// WHY RenderFace: Callback for QueryMesh â€” receives a single triangle face
 // from a 3D mesh. Transforms vertices from model space through the combined
 // view*instance matrix, computes per-face diffuse lighting from the surface
 // normal, then delegates to Rasterize<> with an inline Shader that writes
@@ -152,8 +152,16 @@ void Renderer::RenderFace(float coords[9], uint8_t colors[12], uint32_t visual, 
 {
 	struct Shader
 	{
-		void BlendVR(Sample*s, float z, const float* vr)
-		{
+		const Renderer* cutaway;
+        void BlendVR(Sample*s, float z, const float* vr)
+        {
+            if (cutaway && z > cutaway->view_pos[2])
+            {
+                const int i = (int)(s - cutaway->sample_buffer.ptr);
+                const int stride = cutaway->sample_buffer.w;
+                if (cutaway->InOpening(i % stride, i / stride))
+                    return;
+            }
 			if (s->height < z)
 			{
 				if (global_refl_mode)
@@ -222,6 +230,7 @@ void Renderer::RenderFace(float coords[9], uint8_t colors[12], uint32_t visual, 
 
 	Renderer* r = (Renderer*)cookie;
 	shader.water = r->water;
+	shader.cutaway = r->cutaway_mesh ? r : nullptr;
 
 	// temporarily, let's transform verts for each face separately
 
@@ -455,6 +464,9 @@ void Renderer::RenderMesh(Inst* inst, Mesh* m, double* tm, void* cookie)
 		r->add[0], r->add[1], r->add[2], 1.0
 	};
 
+	char asset[256] = {};
+	GetMeshName(m, asset, sizeof(asset) - 1);
+	r->cutaway_mesh = !global_refl_mode && Renderer::Scenery(asset);
 	r->inst_tm = tm;
 	MatProduct(view_tm, tm, r->viewinst_tm);
 	QueryMesh(m, Renderer::RenderFace, r);
@@ -475,7 +487,7 @@ void Renderer::RenderMesh(Inst* inst, Mesh* m, double* tm, void* cookie)
 	// else apply gridlines etc.
 }
 
-// WHY RenderPatch: Callback for QueryTerrain — receives one terrain patch.
+// WHY RenderPatch: Callback for QueryTerrain â€” receives one terrain patch.
 // Transforms the patch's (HEIGHT_CELLS+1)^2 vertex grid to screen coords,
 // splits each cell into 2 triangles (diagonal determined by GetTerrainDiag),
 // computes per-triangle diffuse lighting, then rasterizes each triangle via

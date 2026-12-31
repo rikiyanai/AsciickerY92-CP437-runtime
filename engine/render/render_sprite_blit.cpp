@@ -477,7 +477,8 @@ SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int heigh
 	static const float ds = 2.0 * (SPRITE_ZOOM * SPRITE_SCALE) / VISUAL_CELLS * 0.5 /*we're not dbl_wh*/;
 	static const float dz_dy = (float)(HEIGHT_SCALE / (cos(30 * M_PI / 180) * HEIGHT_CELLS * ds));
 
-	for (int y = bottom; y < top; y++)
+	const bool cutaway = !refl && Scenery(s->name);
+    for (int y = bottom; y < top; y++)
 	{
 		int fy = y - pos[1] + dy;
 		for (int x = left; x < right; x++)
@@ -509,7 +510,9 @@ SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int heigh
 
 				// spare is in full blocks, ref in half!
 				float height = (2 * src->spare + f->ref[2]) * 0.5f * dz_dy + pos[2]; // *height_scale + pos[2]; // transform!
-				const bool src_empty =
+				if (cutaway && height > view_pos[2] && InOpening(2*x + 2, 2*y + 2))
+                    continue;
+                const bool src_empty =
 					(src->bk == SPRITE_TRANSPARENT_INDEX && src->fg == SPRITE_TRANSPARENT_INDEX) ||
 					((src->gl == 32 || src->gl == 0) && src->bk == SPRITE_TRANSPARENT_INDEX) ||
 					(src->gl == 219 && src->fg == SPRITE_TRANSPARENT_INDEX);

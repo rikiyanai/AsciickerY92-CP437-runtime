@@ -24,6 +24,7 @@ join.write('walker', 327);
 const spacing = process.argv.includes('--spacing');
 let clock = 1000, state, ack, companion;
 Object.defineProperty(performance, 'now', {value: () => clock});
+let firstPair;
 function snapshot(packet) {
   const b = Buffer.from(packet);
   if (b[0] !== 98 && b[0] !== 113) return;
@@ -35,6 +36,13 @@ function snapshot(packet) {
       companion = {tick:b.readUInt32LE(4), x:b.readFloatLE(p+10), y:b.readFloatLE(p+14)};
     if (b.readUInt16LE(p) === 0)
       state = {tick:b.readUInt32LE(4), x:b.readFloatLE(p+10), y:b.readFloatLE(p+14), seq:b.readUInt16LE(p+38)};
+  }
+  if (spacing && !firstPair && state && companion && state.tick === companion.tick) {
+    firstPair = state.tick;
+    const yaw = -57.4 * Math.PI / 180;
+    const lateral = Math.abs((state.x-companion.x)*Math.cos(yaw)+(state.y-companion.y)*Math.sin(yaw));
+    console.log({firstPair, lateral});
+    assert(lateral >= 5.95, 'overlap on first snapshot');
   }
 }
 function run() {
@@ -57,7 +65,7 @@ function run() {
     step();
   }
   if (spacing) {
-    assert(state.tick > 120 && companion.tick > 120);
+    assert(firstPair !== undefined && state.tick > 120 && companion.tick > 120);
     const yaw = -57.4 * Math.PI / 180;
     const dx = state.x - companion.x, dy = state.y - companion.y;
     const lateral = Math.abs(dx * Math.cos(yaw) + dy * Math.sin(yaw));
