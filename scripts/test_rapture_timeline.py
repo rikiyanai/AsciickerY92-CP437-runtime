@@ -189,8 +189,13 @@ for needle in ("RaptureNpcRetreatStep(", "if (!SvrPlayerTargetable(ps))"):
         fail(f"SvrUpdateNpcAI must use {needle}")
 if server_src.count("if (!SvrPlayerTargetable(target))") != 2:
     fail("swing target resolution and swing hit collection must both use SvrPlayerTargetable")
-if ai.count("RaptureNpcIntentFromWorld(") != 2:
-    fail("companion stand-off and NPC retreat must express their world direction via RaptureNpcIntentFromWorld")
+# Check each source vector: counting calls lets a duplicate mask a missing path.
+for vector, action in (("step.force", "companion stand-off"),
+                       ("away", "companion separation"),
+                       ("retreat_force", "NPC retreat")):
+    call = f"RaptureNpcIntentFromWorld({vector}, npc->intent_force, &npc->intent_dir)"
+    if call not in ai:
+        fail(f"{action} must express its world direction via {call}")
 
 TESTS = [(TEST_SRC, "test_rapture_timeline"),
          (ROOT / "scripts" / "test_rapture_beam.cpp", "test_rapture_beam"),
