@@ -2029,7 +2029,7 @@ def _emit_generated_header(
             frame = entry["cells"][first:first+stride]
             # Exact byte equality retains every cell, without another giant
             # tuple graph for each interned frame. This is not a hash-only key.
-            identity = (entry["width"], entry["height"], bytes(v for c in frame for v in c))
+            identity = (entry["width"], entry["height"], b''.join(struct.pack('<IBBB',*c) for c in frame))
             if identity not in frame_ids:
                 frame_ids[identity] = len(encoded)
                 current, count = None, 0
@@ -2149,7 +2149,9 @@ def _emit_generated_header(
     # One immutable data owner across translation units. Internal linkage
     # duplicated the large cell pool into every runtime facade consumer.
     text=re.sub(r"^static constexpr (?!const char\*)", "inline constexpr ", "\n".join(lines),flags=re.MULTILINE)
-    GENERATED_HEADER.write_text(text, encoding="utf-8")
+    temporary = GENERATED_HEADER.with_name('.' + GENERATED_HEADER.name + '.tmp')
+    temporary.write_text(text, encoding="utf-8", newline='\n')
+    temporary.replace(GENERATED_HEADER)
 
 
 def emit_current() -> None:
@@ -2209,6 +2211,7 @@ def emit_current() -> None:
         )
         + "\n",
         encoding="utf-8",
+        newline='\n',
     )
     source_ids = sorted(
         {
@@ -2269,6 +2272,7 @@ def emit_current() -> None:
     UPSTREAM_CONTRACT_CUTOVER.write_text(
         json.dumps(cutover_receipt, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
+        newline='\n',
     )
 
 

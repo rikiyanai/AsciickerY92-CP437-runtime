@@ -4,5 +4,5 @@
 // Server/deploy identity for the compiled actor visual table.
 
 static constexpr const char* kServerActorVisualReachabilityScopeId = "server_reachability_scope:b18f0823d6b7f04b";
-static constexpr const char* kServerActorVisualReachabilityHash = "56d8d9278b1a25cfa48e1d44bbae6ac1882e424b8580d1f6b081e2ec0fcf86f4";
-static constexpr const char* kServerActorVisualCatalogHash = "c91b073fdcdf1d6203c93fff61a5a2e6d4148fb1865136c2fa8b8ec9ef21af51";
+static constexpr const char* kServerActorVisualReachabilityHash = "fb043e3d026eeb50267b7a819816d6cfed58b60e76e70944bee6f436f9f9aa19";
+static constexpr const char* kServerActorVisualCatalogHash = "c90c448ae7b1b9289acc63343b1516eaf0a2d5681e92b895b0e256c8ff8529cf";
