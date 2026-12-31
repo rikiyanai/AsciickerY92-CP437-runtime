@@ -2146,8 +2146,51 @@
         return window.__ak_mp_state;
       }
 
+      // Game start checks (tests/solo_start.cjs).
+      // iOS Safari can kill a page that uses too much memory and load it again.
+      // That looks like PLAY did nothing. The stage outlives the page only when
+      // no pagehide came, so the next page can tell and say so.
+      function RememberStartStage(stage)
+      {
+        try {
+          if (/^(connecting|ws_open|join_request_sent|join_response|loading|bootstrap_pending)$/.test(stage))
+            sessionStorage.setItem("ak_start_stage", stage);
+          else
+            sessionStorage.removeItem("ak_start_stage");
+        } catch (_e) {}
+      }
+
+      function TakeInterruptedStart()
+      {
+        var stage = null;
+        try { stage = sessionStorage.getItem("ak_start_stage"); } catch (_e) {}
+        RememberStartStage("");
+        if (!stage)
+          return "";
+        window.__ak_diag = window.__ak_diag || {};
+        window.__ak_diag.interruptedStartStage = stage;
+        console.warn("[STARTUP] the page was reloaded during start, stage=" + stage);
+        return "The browser reloaded this page while the game was starting (" + stage + "). Press PLAY to try again.";
+      }
+
+      // Time in which the page did not run (screen locked, one long frame) is not
+      // time the world failed to arrive, so one gap counts for at most a second.
+      var ak_bootstrap_checked_at = 0;
+      function AuthoritativeBootstrapExpired(now)
+      {
+        if (!ak_authoritative_bootstrap_started_at)
+          return false;
+        var gap = now - Math.max(ak_authoritative_bootstrap_started_at, ak_bootstrap_checked_at);
+        ak_bootstrap_checked_at = now;
+        if (gap > 1000)
+          ak_authoritative_bootstrap_started_at += gap - 1000;
+        return now - ak_authoritative_bootstrap_started_at >= AK_AUTHORITATIVE_BOOTSTRAP_TIMEOUT_MS;
+      }
+      // End game start checks.
+
       function SetMpStage(nextStage)
       {
+        RememberStartStage(nextStage);
         var state = EnsureMpState();
         if (state.stage && state.stage !== nextStage)
           state.prev_stage = state.stage;
@@ -5081,6 +5124,7 @@
       window.addEventListener('pagehide', function() {
         window.__ak_diag = window.__ak_diag || {};
         window.__ak_diag.pagehideCount = (window.__ak_diag.pagehideCount || 0) + 1;
+        RememberStartStage("");
       });
       window.addEventListener('visibilitychange', function() {
         window.__ak_diag = window.__ak_diag || {};
@@ -5132,8 +5176,7 @@
 	                // SPENT: closure-scoped disconnect helpers inside AsciickerLoop() caused
 	                // "hard_disconnect is not defined" ReferenceError; that pattern is gone.
 	                // Do NOT reintroduce any direct hard_disconnect() call from inside AsciickerLoop.
-	                if (ak_authoritative_bootstrap_started_at &&
-	                    (Date.now() - ak_authoritative_bootstrap_started_at) >= AK_AUTHORITATIVE_BOOTSTRAP_TIMEOUT_MS) {
+	                if (AuthoritativeBootstrapExpired(Date.now())) {
 	                  InvokeHardDisconnect("authoritative bootstrap timeout after " +
 	                    (Date.now() - ak_authoritative_bootstrap_started_at) + "ms", true);
 	                  if (!ak_hard_disconnected)
@@ -6734,7 +6777,7 @@
         InstallAudioManualTestPanel();
 
         // Show login overlay instead of auto-connecting
-        ShowLoginOverlay();
+        ShowLoginOverlay(TakeInterruptedStart());
 
         // FL-4131 Phase D — local renderer-only proof mode. This is strictly
         // gated by URL and avoids the multiplayer/login dependency so the

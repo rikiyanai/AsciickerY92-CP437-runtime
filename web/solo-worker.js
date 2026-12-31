@@ -43,7 +43,9 @@ async function start() {
       files.forEach(function (file) {
         var cut = file.filename.lastIndexOf("/");
         FS.createPath("/", file.filename.slice(1, cut), true, true);
-        FS.writeFile(file.filename, data.subarray(file.start, file.end));
+        // The files stay views of index.data. A copy of each would hold the
+        // whole archive twice while a phone is already short of memory.
+        FS.writeFile(file.filename, data.subarray(file.start, file.end), { canOwn: true });
       });
       data = null;
       if (map.id !== "moon") {

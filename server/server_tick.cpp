@@ -8368,16 +8368,23 @@ static void SvrUpdateNpcAI(ServerState* state)
                 dist = 5.0f;
             }
 #ifdef ASCIICKER_SOLO_WEB
-            // Match the Rust companion. Use normal movement and collisions
-            // to clear a player who walks into the follow dead zone.
-            if (dist < 6.0f)
+            // Radial spacing can still put both actors on the same screen
+            // column. Aim for the closer flank, using ordinary collisions.
+            if (dist <= 9.0f)
             {
-                npc->follow_active = false;
-                const float away_x = dist < 0.01f ? -1.0f : -dx / dist;
-                const float away_y = dist < 0.01f ? 0.0f : -dy / dist;
-                const float away[2] = {away_x * 0.25f, away_y * 0.25f};
-                RaptureNpcIntentFromWorld(away, npc->intent_force, &npc->intent_dir);
-                continue;
+                const float yaw = owner->input_yaw * (float)(M_PI / 180.0);
+                const float c = cosf(yaw), s = sinf(yaw);
+                const float lateral = dx * c + dy * s;
+                if (fabsf(lateral) < 6.0f)
+                {
+                    npc->follow_active = false;
+                    const float flank = lateral > 0.0f ? -7.0f : 7.0f;
+                    const float sx = dx + c * flank, sy = dy + s * flank;
+                    const float scale = 0.25f / fmaxf(1.0f, sqrtf(sx * sx + sy * sy));
+                    const float away[2] = {sx * scale, sy * scale};
+                    RaptureNpcIntentFromWorld(away, npc->intent_force, &npc->intent_dir);
+                    continue;
+                }
             }
 #endif
             if (dist > 9.0f)

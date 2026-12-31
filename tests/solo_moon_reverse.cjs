@@ -20,7 +20,9 @@ for (const [offset, key] of [[3,'COMPILED_TABLE_SHA256'],[68,'IDS_SHA256'],[133,
 }
 join.write('walker', 327);
 
-let clock = 1000, state, ack;
+// Run with --spacing to inspect the two actors after settling at the Moon spawn.
+const spacing = process.argv.includes('--spacing');
+let clock = 1000, state, ack, companion;
 Object.defineProperty(performance, 'now', {value: () => clock});
 function snapshot(packet) {
   const b = Buffer.from(packet);
@@ -29,6 +31,8 @@ function snapshot(packet) {
   const stride = b.readUInt16LE(10);
   assert.equal(stride, 88);
   for (let p = 12; p + stride <= b.length; p += stride) {
+    if (b.readUInt16LE(p) === 50)
+      companion = {tick:b.readUInt32LE(4), x:b.readFloatLE(p+10), y:b.readFloatLE(p+14)};
     if (b.readUInt16LE(p) === 0)
       state = {tick:b.readUInt32LE(4), x:b.readFloatLE(p+10), y:b.readFloatLE(p+14), seq:b.readUInt16LE(p+38)};
   }
@@ -44,13 +48,22 @@ function run() {
       const t = state?.tick || 0;
       const move = Buffer.alloc(9);
       move[0] = 77; // M
-      move.writeInt8(t >= 15 && t < 37 ? -127 : t >= 78 ? 127 : 0, 1);
+      move.writeInt8(spacing ? 0 : t >= 15 && t < 37 ? -127 : t >= 78 ? 127 : 0, 1);
       move.writeInt16LE(-5740, 5);
       move.writeUInt16LE(++seq, 7);
       receive(2, move);
       if (t < 78) stop = state;
     }
     step();
+  }
+  if (spacing) {
+    assert(state.tick > 120 && companion.tick > 120);
+    const yaw = -57.4 * Math.PI / 180;
+    const dx = state.x - companion.x, dy = state.y - companion.y;
+    const lateral = Math.abs(dx * Math.cos(yaw) + dy * Math.sin(yaw));
+    console.log({state, companion, lateral});
+    assert(lateral >= 5.95 && Math.hypot(dx,dy) < 9, 'companion covers player at Moon spawn');
+    process.exit(0);
   }
   console.log({stop, state});
   assert(stop && stop.x < -12 && stop.y > -65, 'did not reach the outcrop');
