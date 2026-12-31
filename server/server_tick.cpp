@@ -8363,7 +8363,21 @@ static void SvrUpdateNpcAI(ServerState* state)
                     memcpy(command.pos, npc->pos, sizeof(command.pos));
                     PhysicsTeleport(npc->physics, command);
                 }
-                dist = 5.0f;
+                npc->follow_active = false;
+                npc->intent_force[0] = npc->intent_force[1] = 0.0f;
+                continue;
+            }
+            // Match the Rust companion. Use normal movement and collisions
+            // to clear a player who walks into the follow dead zone.
+            if (dist < 6.0f)
+            {
+                npc->follow_active = false;
+                const float away_x = dist < 0.01f ? -1.0f : -dx / dist;
+                const float away_y = dist < 0.01f ? 0.0f : -dy / dist;
+                npc->intent_force[0] = away_x * 0.25f;
+                npc->intent_force[1] = away_y * 0.25f;
+                npc->intent_dir = (float)(atan2((double)away_y, (double)away_x) * 180.0 / M_PI) + 90.0f;
+                continue;
             }
             if (dist > 9.0f)
                 npc->follow_active = true;
