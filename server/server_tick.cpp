@@ -5336,6 +5336,7 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id, bo
     npc->active = true;
     npc->entity_id = SVR_MAX_CLIENTS + npc_index;
     npc->on_skis = skier;
+    npc->patrol_start = state->tick + 5 * SVR_TICK_RATE;
     npc->disposition = skier ? SVR_NPC_HOSTILE : SVR_NPC_COMPANION;
     npc->owner_player_id = skier ? 0xFFFF : (uint16_t)owner_player_id;
     npc->target_id = (uint16_t)owner_player_id;
@@ -5358,7 +5359,7 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id, bo
     npc->pos[0] = owner->pos[0] - 4.0f;
     npc->pos[1] = owner->pos[1] - 3.0f;
 #endif
-    if (skier) { npc->pos[0] = owner->pos[0] + 20; npc->pos[1] = owner->pos[1] + 16; }
+    if (skier) { npc->pos[0] = owner->pos[0] + -14.0f; npc->pos[1] = owner->pos[1] + 12.0f; }
     npc->pos[2] = SvrSampleTerrainHeight(
         state->terrain, npc->pos[0], npc->pos[1], owner->pos[2]);
     memcpy(npc->spawn_pos, npc->pos, sizeof(npc->pos));
@@ -6536,7 +6537,12 @@ static void SvrRefreshNpcPresentationKind(ServerState* state, SvrNpcState* npc)
     uint16_t next_presentation_kind = SvrFindActorVisualPresentationKindForState(
         npc->life_state, npc->locomotion_state, npc->combat_state, npc->mount_state,
         &npc->appearance);
-    if (npc->on_skis) next_presentation_kind = SvrPresentationKindOnSkis(next_presentation_kind);
+    if (npc->on_skis)
+    {
+        if (npc->combat_state == COMBAT_STATE::ATTACKING)
+            next_presentation_kind = npc->last_swing_presentation_kind_id;
+        next_presentation_kind = SvrPresentationKindOnSkis(next_presentation_kind);
+    }
     SvrUpdatePresentationEpoch(next_presentation_kind, &npc->presentation_kind_id,
                                &npc->presentation_started_tick, state->tick,
                                "npc", (uint32_t)(npc - state->npcs));
@@ -7815,6 +7821,8 @@ static void SvrResolveCombat(ServerState* state)
                 float kb = 15.0f / dist;
                 if (hit->target_id < SVR_MAX_CLIENTS)
                 {
+                    // The low rolling resistance otherwise turns a melee hit into a map crossing.
+                    if (state->players[hit->target_id].on_skis) kb *= 0.08f;
                     state->players[hit->target_id].knockback[0] += tdx * kb;
                     state->players[hit->target_id].knockback[1] += tdy * kb;
                 }
@@ -8515,6 +8523,12 @@ static void SvrUpdateNpcAI(ServerState* state)
             }
         }
 
+        // Leave time for the join snapshots, map controls and first pickup.
+        if (npc->on_skis && state->tick < npc->patrol_start)
+        {
+            npc->intent_force[0] = npc->intent_force[1] = 0;
+            continue;
+        }
         // Find closest player
         float min_dist = 999999.0f;
         int best_target = -1;
@@ -8525,7 +8539,8 @@ static void SvrUpdateNpcAI(ServerState* state)
             SvrPlayerState* ps = &state->players[p];
             if (!SvrPlayerTargetable(ps))
                 continue;
-            if (!SvrWithinVerticalBand(ps->pos, npc->pos, SVR_VERTICAL_AGGRO_BAND))
+            // Ski patrols can spot movement across slopes. Damage still uses the melee height band.
+            if (!SvrWithinVerticalBand(ps->pos, npc->pos, npc->on_skis ? 192.0f : SVR_VERTICAL_AGGRO_BAND))
                 continue;
 
             float dx = ps->pos[0] - npc->pos[0];
@@ -8540,7 +8555,7 @@ static void SvrUpdateNpcAI(ServerState* state)
             }
         }
 
-        if (npc->on_skis && (best_target < 0 || min_dist >= 50.0f))
+        if (npc->on_skis && (best_target < 0 || min_dist >= SVR_NPC_AGGRO_RADIUS))
         {
             npc->target_id = 0xffff;
             npc->target_is_player = false;
@@ -8568,15 +8583,19 @@ static void SvrUpdateNpcAI(ServerState* state)
         float target_dir = npc->dir;
         if (best_dx != 0.0f || best_dy != 0.0f)
             target_dir = (float)(atan2((double)best_dy, (double)best_dx) * 180.0 / M_PI) + 90.0f;
-        const uint16_t npc_swing_presentation_kind =
-            SvrResolveSwingPresentationKind(state, npc->entity_id);
+        // A patrol has an intrinsic strike even with an empty weapon slot.
+        const uint16_t npc_swing_presentation_kind = npc->on_skis
+            ? APPEARANCE_PRESENTATION_KIND_ATTACK
+            : SvrResolveSwingPresentationKind(state, npc->entity_id);
         // Wave 3: catalog-owned weapon facts for NPCs too.
         const AppearanceCatalogItemDef* npc_swing_item =
             SvrEquippedWeaponCatalogItemForAppearance(&npc->appearance);
         const uint16_t npc_swing_item_id = npc_swing_item ? npc_swing_item->id : 0;
         const float npc_attack_range = SvrSwingRangeForWeapon(npc_swing_item_id, false);
 
-        if (min_dist > npc_attack_range * 0.8f && min_dist < SVR_NPC_AGGRO_RADIUS)
+        if ((min_dist > npc_attack_range * 0.8f ||
+             (npc->on_skis && min_dist > 0.1f && !SvrWithinVerticalBand(target->pos, npc->pos, SVR_VERTICAL_SWING_BAND))) &&
+            min_dist < SVR_NPC_AGGRO_RADIUS)
         {
             // Move toward target
             float inv = 0.5f / min_dist;
@@ -8618,7 +8637,8 @@ static void SvrUpdateNpcAI(ServerState* state)
             }
 
             // Attack if in range and off cooldown
-            if (state->tick - npc->last_swing_tick >= SVR_SWING_COOLDOWN_TICKS)
+            const uint32_t cooldown = npc->on_skis ? 2 * SVR_TICK_RATE : SVR_SWING_COOLDOWN_TICKS;
+            if (state->tick - npc->last_swing_tick >= cooldown)
             {
                 npc->last_swing_tick = state->tick;
                 npc->last_swing_presentation_kind_id = npc_swing_presentation_kind;

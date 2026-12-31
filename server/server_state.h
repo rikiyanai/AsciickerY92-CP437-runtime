@@ -563,6 +563,7 @@ enum SvrNpcDisposition : uint8_t
 struct SvrNpcState
 {
     bool on_skis;
+    uint32_t patrol_start;
     bool active;
     uint16_t entity_id;       // SVR_MAX_CLIENTS + npc_index
     SvrAuthoritativeAppearanceState appearance;
