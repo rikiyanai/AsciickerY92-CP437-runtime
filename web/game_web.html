@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ARCHITECTURE: game_web.html — Emscripten shell template for the Asciicker web build.
+<!-- ARCHITECTURE: game_web.html â€” Emscripten shell template for the Asciicker web build.
      This file is NOT served directly. It is passed to emcc via - -shell-file and the
      placeholder {{{ SCRIPT }}} near the bottom is replaced by Emscripten with its
      generated <script> tag that loads index.js / index.wasm / index.data.
@@ -17,13 +17,13 @@
           full-screen quad through the glyph shader on TEXTURE1.
 
      Key JS functions:
-       AsciickerBoot    — font preloader
-       AsciickerInit    — WebGL + shader + input setup, calls Connect()
-       Connect          — WebSocket bootstrap, starts render loop
-       AsciickerLoop    — per-frame: polls gamepad, calls WASM Render(), uploads texture, draws quad
-       Resize / FindFont / ZoomIn / ZoomOut — adaptive font sizing
+       AsciickerBoot    â€” font preloader
+       AsciickerInit    â€” WebGL + shader + input setup, calls Connect()
+       Connect          â€” WebSocket bootstrap, starts render loop
+       AsciickerLoop    â€” per-frame: polls gamepad, calls WASM Render(), uploads texture, draws quad
+       Resize / FindFont / ZoomIn / ZoomOut â€” adaptive font sizing
        setKeybHandlers / setMouseHandlers / setTouchHandlers / setGamePadHandlers / setFocusHandlers
-                        — DOM event -> WASM input bridge
+                        â€” DOM event -> WASM input bridge
 
      Integration points:
        Module.cwrap() binds C++ exports (Load, Render, Size, Keyb, Mouse, Touch, Focus, GamePad, Join, Packet).
@@ -31,8 +31,8 @@
        {{{ SCRIPT }}} is the Emscripten injection point for the generated JS loader.
 
      Shader pipeline:
-       Vertex shader (#vs)   — maps a unit quad to clip space, computes cell & texture coordinates.
-       Fragment shader (#fs) — samples the cell buffer (TEXTURE0) to get fg/bg/glyph per cell,
+       Vertex shader (#vs)   â€” maps a unit quad to clip space, computes cell & texture coordinates.
+       Fragment shader (#fs) â€” samples the cell buffer (TEXTURE0) to get fg/bg/glyph per cell,
                                looks up the CP437 glyph mask in the font atlas (TEXTURE1),
                                and mixes foreground/background via the 6x6x6 xterm-256 palette.
 -->
@@ -401,7 +401,7 @@
         white-space: pre-wrap;
       }
 
-      /* FL-810 audio diagnostic panel — visible only when AK_DEBUG_ISOLATION active */
+      /* FL-810 audio diagnostic panel â€” visible only when AK_DEBUG_ISOLATION active */
       #ak-audio-diag-wrap {
         position: fixed;
         left: 8px;
@@ -472,7 +472,7 @@
       }
     </script>
 
-    <!-- [FLOW:RENDER] Vertex shader — transforms a unit quad (0..1) into clip space (-1..1)
+    <!-- [FLOW:RENDER] Vertex shader â€” transforms a unit quad (0..1) into clip space (-1..1)
          and computes per-fragment cell coordinates used by the fragment shader to index
          into the cell buffer texture and the font atlas. -->
     <script id="vs" type="x-shader/x-vertex">
@@ -498,15 +498,15 @@
     //]]>
     </script>
 
-    <!-- FL-4131 Phase 5 — web fragment shader pin
-         ─────────────────────────────────────────────────────────────────────
+    <!-- FL-4131 Phase 5 â€” web fragment shader pin
+         â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
          MODEL_PIN: web_extended_glyph_buffer
 
          PURPOSE: Pin the web fragment shader's resolution path for extended
-         GlyphIds. The current shader below reads cell.z * 255 ∈ [0..255] as a
+         GlyphIds. The current shader below reads cell.z * 255 âˆˆ [0..255] as a
          CP437 byte and samples `fnt` (16x16 CP437 atlas) at
          `(glyph_xy + raster) / 16.0`. AnsiCell.gl on the C++ side stays uint8
-         CP437 — no widening of the cell buffer texel format.
+         CP437 â€” no widening of the cell buffer texel format.
 
          EXTENDED GLYPH PATH (atlas_of_atlases binding, WebGL1):
            - C++ allocates a parallel sidecar buffer 1:1 with the AnsiCell
@@ -514,7 +514,7 @@
              Uploaded as a second uniform texture (RG16UI emulated via two
              UNSIGNED_BYTE channels on WebGL1, or LUMINANCE_ALPHA fallback).
            - A LUT texture, keyed by extended GlyphId, returns the tuple
-             (page_index, atlas_x, atlas_y) ∈ [0..15] x [0..15] within page.
+             (page_index, atlas_x, atlas_y) âˆˆ [0..15] x [0..15] within page.
              Each page is a 16x16 atlas (same shape as `fnt`).
            - For cells where the sidecar marks "extended", the shader samples
              `page_atlas[page_index]` at `(vec2(atlas_x, atlas_y) + raster) /
@@ -535,7 +535,7 @@
              the loader falls closed at init with a [FL-4131] diagnostic
              ("manifest exceeds device sampler budget; falling back to
              CP437-only render"). It MUST NOT silently drop pages or remap
-             admitted ids — that path violates no_silent_glyph_truncation.
+             admitted ids â€” that path violates no_silent_glyph_truncation.
            - MEGA-ATLAS FALLBACK (alternative path, Phase 5+): if the
              sampler budget is too tight, the loader may pack all pages into
              a single page-array atlas texture (TEXTURE_2D with width
@@ -549,24 +549,24 @@
              center). To avoid wraparound/edge precision on the LUT,
              gl.TEXTURE_WRAP_S = gl.CLAMP_TO_EDGE and
              gl.TEXTURE_MIN/MAG_FILTER = gl.NEAREST. The LUT u coordinate is
-             `(admission_compacted_index + 0.5) / lut_width` — never
+             `(admission_compacted_index + 0.5) / lut_width` â€” never
              integer-divided sample positions that land on a texel boundary.
            - Admission compaction (Phase 2 already builds the admission_set
-             sorted array): runtime maps GlyphId → admission_compacted_index
+             sorted array): runtime maps GlyphId â†’ admission_compacted_index
              via the same sorted binary search the engine uses. The LUT only
-             needs `admission_count` texels, not `max_glyph_id` texels — so
+             needs `admission_count` texels, not `max_glyph_id` texels â€” so
              a manifest with 32 admitted glyphs needs a 32x1 LUT, not a
              65536x1 LUT.
 
          FAIL-CLOSED FALLBACK:
-           - LUT miss / unbound manifest / sentinel → substitute
+           - LUT miss / unbound manifest / sentinel â†’ substitute
              manifest.fallback_glyph_id. If the fallback id is itself
              extended (>255) the render still goes through the extended LUT
              (page_atlas[..]); only the byte-domain AnsiCell.gl stub stays
              0x3F (Phase 2 sprite.cpp:1451-1452). The CP437 atlas is NEVER
              sampled with an extended id modulo 256. No silent glyph 0.
 
-         COMPANION ANCHORS (review M5 — structured block, grep-stable):
+         COMPANION ANCHORS (review M5 â€” structured block, grep-stable):
            web/game_web.cpp                     : MODEL_PIN web_extended_glyph_buffer
            web/game_web.html (reject decoder)   : MODEL_PIN multiplayer_manifest_hash_match
            engine/glyph_plane.h                 : Phase 2 carrier (engine side)
@@ -574,9 +574,9 @@
            engine/render/render.h               : MODEL_PIN shader_lookup_lut_model_pinned
            editor/asciiid.cpp (term_fs_src)     : MODEL_PIN asciiid_shader_manifest_lookup
            server/protocol/protocol_join.h      : MODEL_PIN multiplayer_manifest_hash_match
-         ───────────────────────────────────────────────────────────────────── -->
+         â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
 
-    <!-- [FLOW:RENDER] Fragment shader — decodes the cell buffer (TEXTURE0) per pixel:
+    <!-- [FLOW:RENDER] Fragment shader â€” decodes the cell buffer (TEXTURE0) per pixel:
          cell.x = foreground palette index, cell.y = background palette index,
          cell.z = CP437 glyph code (fallback byte; extended GlyphId travels in sidecar_tex).
          FL-4131 Phase 5: if sidecar_tex carries a GlyphId > 255, samples page_atlas via
@@ -587,9 +587,9 @@
 
       uniform sampler2D fnt;         // TEXTURE1: CP437 font atlas (16x16 glyph grid)
       uniform sampler2D tex;         // TEXTURE0: AnsiCell buffer (RGBA: fg, bk, glyph_cp437, spare)
-      // FL-4131 PHASE_5_SIDECAR_ALLOC — atlas_of_atlases extended glyph path
+      // FL-4131 PHASE_5_SIDECAR_ALLOC â€” atlas_of_atlases extended glyph path
       uniform sampler2D sidecar_tex; // TEXTURE2: GlyphId sidecar (RG=hi/lo byte of uint16 GlyphId, 0=CP437)
-      uniform sampler2D lut_tex;     // TEXTURE3: GlyphId→(page,atlas_x,atlas_y) LUT (admission-compacted)
+      uniform sampler2D lut_tex;     // TEXTURE3: GlyphIdâ†’(page,atlas_x,atlas_y) LUT (admission-compacted)
       uniform sampler2D page_atlas;  // TEXTURE4: extended glyph atlas page (same 16x16 shape as fnt)
       uniform float lut_width;       // LUT texture width (# admitted glyphs; 0 = no extended manifest bound)
       uniform float fallback_glyph_id; // manifest.fallback_glyph_id (operator default: 33 = '!' diagnostic)
@@ -617,17 +617,17 @@
 				return vec3(blue, green, red) * 0.2;
 			}
 
-      // FL-4131 PHASE_5_SIDECAR_ALLOC — diagnostic fallback contract.
+      // FL-4131 PHASE_5_SIDECAR_ALLOC â€” diagnostic fallback contract.
       // Operator contract: any cell whose sidecar GlyphId resolution fails MUST
       // render an unmistakable visible failure marker, NOT a pretty substitute.
       // The default failure marker is black '!' on red (uniforms fallback_diag_fg /
       // fallback_diag_bg / fallback_glyph_id, set at init to (0,0,0)/(1,0,0)/33).
       // Resolution rules:
-      //   1. sidecar GlyphId == 0           → CP437 path (existing AnsiCell.gl byte).
-      //   2. GlyphId in 1..255, lut bound   → CP437 path with that byte (admitted byte glyph
+      //   1. sidecar GlyphId == 0           â†’ CP437 path (existing AnsiCell.gl byte).
+      //   2. GlyphId in 1..255, lut bound   â†’ CP437 path with that byte (admitted byte glyph
       //                                       still travels via sidecar for explicit-id cases).
-      //   3. GlyphId > 255 + manifest bound + LUT hit → extended path via page_atlas.
-      //   4. GlyphId > 255 + LUT miss / unbound       → DIAGNOSTIC fallback path:
+      //   3. GlyphId > 255 + manifest bound + LUT hit â†’ extended path via page_atlas.
+      //   4. GlyphId > 255 + LUT miss / unbound       â†’ DIAGNOSTIC fallback path:
       //         a. If fallback_glyph_id <= 255:    render via CP437 atlas with diag colors.
       //         b. If fallback_glyph_id  > 255:    second-pass LUT lookup of fallback id;
       //                                            on hit render via page_atlas with diag colors;
@@ -635,7 +635,7 @@
       // The diagnostic colors override cell.x/cell.y on every fallback path.
       void main()
       {
-        // sample cell buffer — each texel encodes one character cell
+        // sample cell buffer â€” each texel encodes one character cell
         vec4 cell = texture2D(tex, tex_coord);
 
         // sub-cell raster position; Y flipped (cell buffer top-down, GL bottom-up)
@@ -687,7 +687,7 @@
             float fb_u = (fb - 256.0 + 0.5) / lut_width;
             vec4 fb_entry = texture2D(lut_tex, vec2(fb_u, 0.5));
             if (fb_entry.b > 0.5) {
-              // Fallback id itself is unadmitted — hard last resort '!' (CP437 0x21).
+              // Fallback id itself is unadmitted â€” hard last resort '!' (CP437 0x21).
               fb = 33.0;
               resolved_in_page = false;
             } else {
@@ -760,7 +760,7 @@
       var audio_port = null;
       var audio_call_cache = null;
       var audio_vol_cache = null;
-      // FL-810 diagnostic surface — populated by audio init, visible in panel when AK_DEBUG_ISOLATION=1
+      // FL-810 diagnostic surface â€” populated by audio init, visible in panel when AK_DEBUG_ISOLATION=1
       window.AK_AUDIO_DIAG = {
         backend: null, init_t: null, sample_count: 0,
         worklet_ok: null, worklet_err: null,
@@ -903,7 +903,7 @@
         }
         else
         {
-          // FL-810: audio_ctx null — init not yet complete, failed, or iOS unlock before WASM ready
+          // FL-810: audio_ctx null â€” init not yet complete, failed, or iOS unlock before WASM ready
           d.ctx_history.push({t: performance.now(), state: 'no_ctx', call: d.resume_calls});
           if (AK_DEBUG_ISOLATION && d.resume_calls <= 3) console.log('[AK_AUDIO] audioResume #' + d.resume_calls + ': no audio_ctx yet');
         }
@@ -920,8 +920,8 @@
         return null;
       }
 
-      // FL-4131 Phase 7 — web client reject-decoder pin
-      // ─────────────────────────────────────────────────────────────────────
+      // FL-4131 Phase 7 â€” web client reject-decoder pin
+      // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       // MODEL_PIN: multiplayer_manifest_hash_match
       //
       // PURPOSE: Pin the web client's surface for the server's
@@ -942,7 +942,7 @@
       // hanging silently on the loading screen.
       //
       // FAIL-CLOSED CONTRACT: an unrecognized reject reason_code must NOT
-      // return the empty string — the client must surface "unknown_reject_<n>"
+      // return the empty string â€” the client must surface "unknown_reject_<n>"
       // so the recorder distinguishes "no reject" from "reject we couldn't
       // decode". Pre-existing behavior returned "" for codes 6/7 too; this
       // pin documents that as a known bug whose fix is gated on operator
@@ -954,7 +954,7 @@
       //   web/game_web.cpp                      : MODEL_PIN web_extended_glyph_buffer
       //   web/game_web.html (fragment shader)   : MODEL_PIN web_extended_glyph_buffer
       //   assets/glyphs/fixtures/multiplayer_unknown_glyph_fallback.json
-      // ─────────────────────────────────────────────────────────────────────
+      // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       function AppearanceContractRejectReasonFromCode(code)
       {
         switch (code|0)
@@ -967,7 +967,7 @@
           case 6: return "name_invalid_chars";
           case 7: return "name_duplicate";
           case 8: return "glyph_manifest_mismatch"; // FL-4131 Phase 7
-          // FL-4131 Phase 7 — fail-closed default: surface unknown reject codes
+          // FL-4131 Phase 7 â€” fail-closed default: surface unknown reject codes
           // explicitly instead of silently returning "" (operator contract:
           // unknown rejects must be visibly diagnostic, not blank).
           default: return "unknown_reject_" + ((code|0).toString());
@@ -1011,7 +1011,7 @@
         var proofContentPack = fl4131JoinParams.get("fl4131_join_content_pack_id");
         if (proofContentPack !== null)
           meta.content_pack_id = proofContentPack;
-        // FL-4131 Phase 7 + P10 + 2026-10-08 skin picker — matches
+        // FL-4131 Phase 7 + P10 + 2026-10-08 skin picker â€” matches
         // STRUCT_REQ_JOIN_V2 exactly (static_assert in protocol_join.h):
         // token + version + bundle_hash[65] + ids_lock_hash[65] +
         // glyph_manifest_hash[65] + content_pack_id[129] + name[31] +
@@ -1118,7 +1118,7 @@
       var ak_vtx;                // vertex buffer (unit quad: 0,0 / 1,0 / 1,1 / 0,1)
       var ak_prg;                // linked shader program (vs + fs)
       var ak_tex;                // TEXTURE0: cell buffer uploaded from WASM each frame
-      // FL-4131 PHASE_5_SIDECAR_ALLOC — WebGL handles for the extended GlyphId pipeline.
+      // FL-4131 PHASE_5_SIDECAR_ALLOC â€” WebGL handles for the extended GlyphId pipeline.
       // ak_sidecar_tex is the per-frame uploaded uint32 GlyphId carrier (RGBA8, 160x90 max).
       // ak_lut_tex / ak_page_atlas_tex stay as 1x1 stubs until a manifest is bound.
       var ak_sidecar_tex;        // TEXTURE2
@@ -1800,7 +1800,7 @@
           " rec=" + (typeof probe.reconcile_applied === "number" ? probe.reconcile_applied : -1) +
           "/" + (typeof probe.reconcile_hard_snap === "number" ? probe.reconcile_hard_snap : -1) +
           "/" + (typeof probe.reconcile_physics_snap === "number" ? probe.reconcile_physics_snap : -1) +
-          " rΔ=" + _fmtNum(probe.reconcile_dx) + "," + _fmtNum(probe.reconcile_dy) +
+          " rÎ”=" + _fmtNum(probe.reconcile_dx) + "," + _fmtNum(probe.reconcile_dy) +
           " rdir=" + _fmtNum(probe.reconcile_auth_dir) + "/" + _fmtNum(probe.reconcile_post_dir) +
           " rt=" + (typeof probe.reconcile_tick === "number" ? probe.reconcile_tick : -1) +
           " pos=" + _fmtNum(probe.local_pos_x) + "," + _fmtNum(probe.local_pos_y) + "," + _fmtNum(probe.local_pos_z) +
@@ -1879,7 +1879,7 @@
           (typeof probe.remote0_post_interp_inst_world_match === "number" ? probe.remote0_post_interp_inst_world_match : -1) + "/" +
           (typeof probe.remote0_post_interp_on_screen === "number" ? probe.remote0_post_interp_on_screen : -1) + "/" +
           (typeof probe.remote0_post_interp_body_visible === "number" ? probe.remote0_post_interp_body_visible : -1) +
-          " Δg=" + remoteVisChanged +
+          " Î”g=" + remoteVisChanged +
           " on=" + (typeof probe.remote0_post_interp_on_screen === "number" ? probe.remote0_post_interp_on_screen : -1) +
           " f=" + (typeof probe.input_focus_gain_count === "number" ? probe.input_focus_gain_count : -1) +
           "/" + (typeof probe.input_focus_loss_count === "number" ? probe.input_focus_loss_count : -1);
@@ -2915,7 +2915,7 @@
       // S13/FL-2024 / FL-2957 CORRECTION (Attempt #23 of 23): RSP_LAG bypasses
       // the 8ms inbound queue and forwards directly. This was the client leg of
       // the FL-2024 behavior fix. Deployed, confirmed working, but did NOT move
-      // the yellow floor — REJECTED.
+      // the yellow floor â€” REJECTED.
       //
       // FL-2957 TRACE CLARIFICATION: this is TELEMETRY, not the gameplay lag owner.
       // The lag owner is on the SERVER SIDE at SvrIdleFastPathRejectMask / MpStepOnce
@@ -3831,7 +3831,7 @@
       }
 
       // WHY fresh views: Module.HEAPU8 is updated by Emscripten after memory growth,
-      // so creating a view from it each call is always safe — no detached buffer risk.
+      // so creating a view from it each call is always safe â€” no detached buffer risk.
 			function Send()
 			{
         if (ak_connection)
@@ -4008,7 +4008,7 @@
       window.GetPlayersProbeSnapshot = GetPlayersProbeSnapshot;
 
 			
-      // [DEPENDENCY:EMSCRIPTEN] Connect() — bootstraps multiplayer.
+      // [DEPENDENCY:EMSCRIPTEN] Connect() â€” bootstraps multiplayer.
       // Multiplayer entry: always require a live websocket connection.
       // Connection or post-join disconnect failures must kick back to the overlay
       // instead of silently falling back into solo/offline play.
@@ -4188,7 +4188,7 @@
         // FL-394: 16 fix attempts (OPEN since 2026-04-04). Mode B (nginx 75s idle-timeout) fixed
         // at commit 623d8bb6. Mode A = immediate disconnect on real phone; root cause unknown.
         // SPENT: nginx no-cache rules, service-worker cache invalidation, nginx idle-timeout
-        // increases — none closed Mode A. DO NOT claim FL-394 closed from headed/desktop runs.
+        // increases â€” none closed Mode A. DO NOT claim FL-394 closed from headed/desktop runs.
         // Real physical phone against live candidate required to test Mode A.
         function hard_disconnect(reason, joined) {
           ak_hard_disconnect_hook = null;
@@ -4201,7 +4201,7 @@
           ak_join_id = -1;
           ak_authoritative_bootstrap_started_at = 0;
           SetMpStage(joined ? "hard_disconnected" : "connect_failed").fail_reason = ak_disconnect_reason;
-          document.title = (joined ? "MULTIPLAYER DISCONNECTED: " : "MULTIPLAYER FAILED: ") + reason + " — " + ws_url;
+          document.title = (joined ? "MULTIPLAYER DISCONNECTED: " : "MULTIPLAYER FAILED: ") + reason + " â€” " + ws_url;
           console.error((joined ? "ws disconnected: " : "ws connection FAILED: ") + reason + " url=" + ws_url);
           stopGameFrame();
           console.warn("[FL933-JS-JOIN-DISCONNECT] kind=hard reason=" + String(reason || "unknown") + " joined=" + (joined ? 1 : 0) + " stage=" + (EnsureMpState().stage || "unknown"));
@@ -4217,16 +4217,16 @@
           RememberDisconnectStage(joined);
           ak_joined = false;
           ak_hard_disconnected = true;
-          ak_disconnect_reason = "Server is redeploying — reconnecting automatically.";
+          ak_disconnect_reason = "Server is redeploying â€” reconnecting automatically.";
           ak_join_id = -1;
           ak_authoritative_bootstrap_started_at = 0;
           SetMpStage("server_redeploying").fail_reason = String(reason || "closeCode=1001");
           console.warn("[FL933-JS-JOIN-DISCONNECT] kind=redeploy reason=" + String(reason || "closeCode=1001") + " joined=" + (joined ? 1 : 0) + " stage=" + (EnsureMpState().stage || "unknown"));
           FL933LogJoinDisconnectCall("redeploy", reason, joined);
-          document.title = "SERVER REDEPLOYING — reconnecting";
+          document.title = "SERVER REDEPLOYING â€” reconnecting";
           console.warn("ws closed for redeploy: " + reason + " url=" + ws_url);
           ScheduleRedeployReconnect();
-          ShowLoginOverlay("Server is redeploying — please wait, reconnecting in ~5 seconds.");
+          ShowLoginOverlay("Server is redeploying â€” please wait, reconnecting in ~5 seconds.");
         }
 
         // NEVER fall back into solo/offline mode on connection failure.
@@ -4496,7 +4496,7 @@
                   world_seed = (decodedMsg[4] | (decodedMsg[5] << 8) | (decodedMsg[6] << 16) | (decodedMsg[7] << 24)) >>> 0;
                 if (SetNetSeed)
                   SetNetSeed(world_seed);
-                // FL-4131 Phase 7 + P10 — RSP_JOIN carries the server-side
+                // FL-4131 Phase 7 + P10 â€” RSP_JOIN carries the server-side
                 // glyph/content identity plus the atlas identity:
                 // glyph_manifest_hash[65] @ 140, content_pack_id[129] @ 205,
                 // lut_hash[65] @ 334, page_atlas_chain_hash[65] @ 399.
@@ -4554,7 +4554,7 @@
                 console.log("calling Join(" + player_name + "," + id + "," + max_cli + ");");
                 if (!Join)
                 {
-                  console.log("[BRANCH-PROOF] Join is FALSY — skipped C++ Join()");
+                  console.log("[BRANCH-PROOF] Join is FALSY â€” skipped C++ Join()");
                   hard_disconnect("C++ Join bridge unavailable", true);
                   return;
                 }
@@ -4864,7 +4864,7 @@
           RebindExtendedAtlasIfNeeded();
       }
 
-      // [FLOW:RENDER] Main render loop — called every frame via requestAnimationFrame.
+      // [FLOW:RENDER] Main render loop â€” called every frame via requestAnimationFrame.
       // 1. Computes cell grid dimensions from canvas size and current font.
       // 2. Polls gamepad if connected.
       // 3. Calls WASM Render(w,h) which returns a pointer to the cell buffer in linear memory.
@@ -4878,7 +4878,11 @@
       // Leave one rAF pending so display pacing takes over again immediately.
       var _gameTimer = null;
       var _lastGameFrame = -Infinity;
+      var _lastDisplayFrame = -Infinity;
+      var _recovering = false;
       function stopGameFrame() {
+        _lastDisplayFrame = _lastGameFrame = -Infinity;
+        _recovering = false;
         if (_rafId) window.cancelAnimationFrame(_rafId);
         _rafId = 0;
         if (_gameTimer !== null) clearTimeout(_gameTimer);
@@ -4889,6 +4893,7 @@
         if (!_rafId || ak_hard_disconnected) return;
         if (document.visibilityState !== "visible" || !document.hasFocus()) return;
         var now = performance.now();
+        _recovering = true;
         _lastGameFrame = now;
         AsciickerLoop(now);
       }
@@ -4897,6 +4902,10 @@
         if (_gameTimer !== null) clearTimeout(_gameTimer);
         _gameTimer = null;
         if (ak_hard_disconnected) return;
+        // Require two timely callbacks. A single 1 Hz callback must not
+        // reintroduce a long pause on every second of continuous movement.
+        if (tm > _lastDisplayFrame && tm - _lastDisplayFrame < 50) _recovering = false;
+        _lastDisplayFrame = tm;
         // A delayed display callback can carry an older timestamp than the
         // timer update. Do not advance twice for the same frame.
         if (tm - _lastGameFrame < 4) {
@@ -4915,7 +4924,8 @@
           // Budget from frame start. Adding a full delay after a costly
           // Render() makes recovery slower on precisely the phones that need it.
           var elapsed = performance.now() - _lastGameFrame;
-          var delay = waiting ? (elapsed > 100 ? 33 : Math.max(4, 33 - elapsed)) : 66;
+          var budget = 1000 / 60;
+          var delay = waiting || _recovering ? Math.max(4, budget - elapsed) : 66;
           _gameTimer = setTimeout(gameTimer, delay);
         }
       }
@@ -5118,7 +5128,7 @@
             if (mpState.stage === "bootstrap_pending") {
               if (!FinishAuthoritativeBootstrap()) {
 	                // FL-934: 16 fix attempts (UNKNOWN). This path calls InvokeHardDisconnect via
-	                // ak_hard_disconnect_hook — NOT a direct closure-scoped hard_disconnect() call.
+	                // ak_hard_disconnect_hook â€” NOT a direct closure-scoped hard_disconnect() call.
 	                // SPENT: closure-scoped disconnect helpers inside AsciickerLoop() caused
 	                // "hard_disconnect is not defined" ReferenceError; that pattern is gone.
 	                // Do NOT reintroduce any direct hard_disconnect() call from inside AsciickerLoop.
@@ -5289,7 +5299,7 @@
             }
 					}
 
-					// FL-4131 PHASE_5_SIDECAR_ALLOC — upload extended GlyphId sidecar (TEXTURE2).
+					// FL-4131 PHASE_5_SIDECAR_ALLOC â€” upload extended GlyphId sidecar (TEXTURE2).
 					// Mirrors render_buf semantics exactly: the C++ writer fills the first
 					// render_w*render_h uint32 cells row-major (matching the engine renderer's
 					// `buf[w*y+x]` indexing in engine/render/render_rasterize.h). JS uploads the
@@ -5311,8 +5321,8 @@
 							var _fl4131_render_params = new URLSearchParams(location.search || "");
 							// FL-4131: per-frame test inject must survive WebGlyphSidecarBeginFrame
 							// (called from Game::Render at the start of every frame, which clears
-							// the sidecar buffer). Both fl4131_inject=1 modes — normal play and
-							// offline_proof — depend on this re-write per frame; do not gate on
+							// the sidecar buffer). Both fl4131_inject=1 modes â€” normal play and
+							// offline_proof â€” depend on this re-write per frame; do not gate on
 							// fl4131_offline_proof. The offline_proof proof script's one-shot
 							// page.evaluate inject would otherwise be wiped before the read.
 							if (_fl4131_render_params.get("fl4131_inject") === "1" &&
@@ -6159,7 +6169,7 @@
 				var failCheck = function()
 				{
 					if (loaded+failed == required) {
-						console.error("Can't boot — font load failed (" + failed + "/" + required + " missing)");
+						console.error("Can't boot â€” font load failed (" + failed + "/" + required + " missing)");
 						var el = document.getElementById('status');
 						if (el) el.innerHTML = '<span style="color:#ff4444">Failed to load game fonts (' + failed + ' missing). Please check your connection and refresh, or try disabling ad-blockers.</span>';
 						document.getElementById('spinner').style.display = 'none';
@@ -6209,7 +6219,7 @@
         Join = Module.cwrap('Join', 'number', ['string','number','number']);
         GetAppearanceContractJoinV2Json = Module.cwrap('GetAppearanceContractJoinV2Json', 'string', []);
         SetAppearanceContractRejectReason = Module.cwrap('SetAppearanceContractRejectReason', null, ['string']);
-        // FL-4131 Phase 7 + P10 — cwrap carries glyph/content identity plus
+        // FL-4131 Phase 7 + P10 â€” cwrap carries glyph/content identity plus
         // atlas lut/page-chain identity.
         SetAppearanceContractServerHashes = Module.cwrap('SetAppearanceContractServerHashes', null, ['number', 'string', 'string', 'string', 'string', 'string', 'string']);
         SetNetSeed = Module.cwrap('SetNetSeed', null, ['number']);
@@ -6246,7 +6256,7 @@
         GetActorWearableProofProbeJson = Module.cwrap('GetActorWearableProofProbeJson', 'string', ['number']);
         ResetRemoteVisibilityLatches = Module.cwrap('ResetRemoteVisibilityLatches', null, []);
 
-        // FL-4131 Phase D — env-gated sidecar test injection for the
+        // FL-4131 Phase D â€” env-gated sidecar test injection for the
         // all-targets unknown-glyph fallback proof harness. Activate with
         // URL `?fl4131_inject=1`; a periodic timer writes a known-unadmitted
         // extended GlyphId (0x300 = 768) into a fixed band of cells so the
@@ -6259,7 +6269,7 @@
                                       fl4131_inject_params.get("fl4131_bind_manifest") === "1";
         if (fl4131_inject_params.get("fl4131_inject") === "1" &&
             fl4131_inject_params.get("fl4131_offline_proof") !== "1") {
-          // FL-4131 Phase D — auto-PLAY for headless proof capture. Defers
+          // FL-4131 Phase D â€” auto-PLAY for headless proof capture. Defers
           // the click until StartGame is bound, then triggers it once.
           var fl4131_autoplay_tries = 0;
           var fl4131_autoplay = setInterval(function() {
@@ -6395,7 +6405,7 @@
             svg.style.top  = rect.top  + 'px';
             svg.setAttribute('width',  rect.width);
             svg.setAttribute('height', rect.height);
-            // Wipe previous children — debug packet count is env-gated.
+            // Wipe previous children â€” debug packet count is env-gated.
             while (svg.firstChild) svg.removeChild(svg.firstChild);
             for (var i = 0; i < samples.length; i++) {
               var s = samples[i];
@@ -6620,7 +6630,7 @@
 				// uniforms
 				ak_ctx.uniform1i(ak_ctx.getUniformLocation(ak_prg, "tex"), 0);
 				ak_ctx.uniform1i(ak_ctx.getUniformLocation(ak_prg, "fnt"), 1);
-				// FL-4131 PHASE_5_SIDECAR_ALLOC — extended glyph atlas_of_atlases uniforms.
+				// FL-4131 PHASE_5_SIDECAR_ALLOC â€” extended glyph atlas_of_atlases uniforms.
 				// Default fallback_glyph_id = 33 ('!') is the diagnostic failure marker per
 				// operator contract: an unmistakable visible failure cell, NOT a "pretty" '?' substitute.
 				// fallback_diag_fg / fallback_diag_bg force black-on-red regardless of cell colors
@@ -6638,7 +6648,7 @@
 				ak_uni_tex_width = ak_ctx.getUniformLocation(ak_prg, "tex_width");
 				ak_uni_tex_height = ak_ctx.getUniformLocation(ak_prg, "tex_height");
 
-				// FL-4131 PHASE_5_SIDECAR_ALLOC — TEXTURE2 = real GlyphId sidecar (160x90 RGBA8).
+				// FL-4131 PHASE_5_SIDECAR_ALLOC â€” TEXTURE2 = real GlyphId sidecar (160x90 RGBA8).
 				// LUT and page_atlas stay 1x1 stubs until a manifest is bound; when lut_width==0
 				// the shader takes the diagnostic-fallback path (NOT silent CP437) for any cell
 				// whose sidecar GlyphId > 255. This is intentional fail-closed behavior.
@@ -6726,7 +6736,7 @@
         // Show login overlay instead of auto-connecting
         ShowLoginOverlay();
 
-        // FL-4131 Phase D — local renderer-only proof mode. This is strictly
+        // FL-4131 Phase D â€” local renderer-only proof mode. This is strictly
         // gated by URL and avoids the multiplayer/login dependency so the
         // sidecar diagnostic shader path can be captured deterministically in
         // headless browsers. It does not claim multiplayer proof.
@@ -7553,26 +7563,26 @@ play_ctx -</pre>
     <script type='text/javascript'>
       "use strict";
 
-      // ── Browser capability detection (RQ-033 / FL-1752) ──────────────────────
+      // â”€â”€ Browser capability detection (RQ-033 / FL-1752) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       // Check WebGL1, WASM, and WebSocket before the Emscripten module starts
       // loading. A missing capability produces an actionable error page instead
       // of a black screen with no diagnostics.
       (function() {
         var missing = [];
 
-        // WebGL1 — required for the cell-buffer shader pipeline.
+        // WebGL1 â€” required for the cell-buffer shader pipeline.
         var _glCanvas = document.createElement('canvas');
         var _glCtx = null;
         try { _glCtx = _glCanvas.getContext('webgl') || _glCanvas.getContext('experimental-webgl'); } catch(e) {}
-        if (!_glCtx) missing.push('WebGL (required for rendering — enable hardware acceleration in browser settings)');
+        if (!_glCtx) missing.push('WebGL (required for rendering â€” enable hardware acceleration in browser settings)');
 
-        // WebAssembly — required for the game engine.
+        // WebAssembly â€” required for the game engine.
         if (typeof WebAssembly !== 'object' || typeof WebAssembly.instantiate !== 'function')
-          missing.push('WebAssembly (required for the game engine — update your browser)');
+          missing.push('WebAssembly (required for the game engine â€” update your browser)');
 
-        // WebSocket — required for multiplayer.
+        // WebSocket â€” required for multiplayer.
         if (typeof WebSocket === 'undefined')
-          missing.push('WebSocket (required for multiplayer — update your browser)');
+          missing.push('WebSocket (required for multiplayer â€” update your browser)');
 
         if (missing.length > 0) {
           document.body.innerHTML = '';
@@ -7582,7 +7592,7 @@ play_ctx -</pre>
           card.style.cssText = 'max-width:32rem;border:1px solid #e06c75;padding:2rem;border-radius:4px;';
           var h = document.createElement('h2');
           h.style.cssText = 'color:#fab387;margin:0 0 1rem;letter-spacing:0.1em;';
-          h.textContent = 'ASCIICKER — Browser Not Supported';
+          h.textContent = 'ASCIICKER â€” Browser Not Supported';
           card.appendChild(h);
           var intro = document.createElement('p');
           intro.style.cssText = 'color:#cdd6f4;margin:0 0 1rem;';
@@ -7606,7 +7616,7 @@ play_ctx -</pre>
           throw new Error('Browser capability check failed: ' + missing.join('; '));
         }
       })();
-      // ── End capability detection ──────────────────────────────────────────────
+      // â”€â”€ End capability detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
       var statusElement = document.getElementById('status');
       var progressElement = document.getElementById('progress');
@@ -7647,7 +7657,7 @@ play_ctx -</pre>
       var _webRecorderBridgeMode = resolveWebRecorderBridgeModeFromQuery();
       window.webRecorderBridgeMode = _webRecorderBridgeMode;
 
-      // Browser feature detection — runs before Emscripten boot.
+      // Browser feature detection â€” runs before Emscripten boot.
       // If any required feature is missing, show a clear message instead of a black canvas.
       (function() {
         var missing = [];
