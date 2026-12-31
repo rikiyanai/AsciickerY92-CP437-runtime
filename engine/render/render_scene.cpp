@@ -765,6 +765,40 @@ render_sort_and_blit:
 	// the hidden SampleBuffer depth so bodies obey world occlusion.
 	qsort(r->sprites_alloc, r->sprites, sizeof(SpriteRenderBuf), SpriteRenderBuf::FarToNear);
 
+	// A close NPC may cross the local silhouette in either depth order.
+	// Draw the player once, before that NPC. Save only cells the ordinary
+	// depth-tested blit changed. Never lift actors or bypass terrain depth.
+	int local = -1, first_npc = -1;
+	for (int i = 0; i < r->sprites; ++i)
+	{
+		const SpriteRenderBuf& b = r->sprites_alloc[i];
+		if (b.refl) continue;
+		if (b.is_local_player && !b.rapture_body) local = i;
+	}
+	if (local >= 0)
+	{
+		const SpriteRenderBuf player = r->sprites_alloc[local];
+		for (int i = 0; i < r->sprites; ++i)
+		{
+			const SpriteRenderBuf& b = r->sprites_alloc[i];
+			if (b.refl || b.npc_max_hp <= 0 || b.rapture_body ||
+				abs(b.s_pos[0] - player.s_pos[0]) > 12 ||
+				abs(b.s_pos[1] - player.s_pos[1]) > 14) continue;
+			first_npc = i;
+			break;
+		}
+		if (first_npc >= 0 && first_npc < local)
+		{
+			for (int i = local; i > first_npc; --i)
+				r->sprites_alloc[i] = r->sprites_alloc[i-1];
+			local = first_npc;
+			r->sprites_alloc[local] = player;
+		}
+	}
+	struct PlayerInk { int at; AnsiCell cell; };
+	PlayerInk ink[13 * 16];
+	int ink_count = 0;
+
 	// UFO rapture beam: remember the pre-actor frame so the beam can tell
 	// sprite cells (keep glyph, tint) from terrain (density glyph).
 	RaptureSnapshotPreActor(r, out_ptr, width, height);
@@ -815,9 +849,32 @@ render_sort_and_blit:
 		// previously followed this call is permanently deleted. Server owns Z.
 		// Do not add a second RenderSprite call, a lift_z retry, or a
 		// fallback_floor_z path here. See U3/FL-2023 for the open server-side fix.
+		if (s == local && first_npc >= 0)
+		{
+			for (int y = buf->s_pos[1]-3; y <= buf->s_pos[1]+12; ++y)
+				for (int x = buf->s_pos[0]-6; x <= buf->s_pos[0]+6; ++x)
+					if (x >= 0 && y >= 0 && x < width && y < height)
+						ink[ink_count++] = {y*width+x, out_ptr[y*width+x]};
+		}
 		SpriteBlitDiagnostics diag = r->RenderSprite(out_ptr, width, height,
 			buf->sprite, buf->refl, anim, frame, buf->angle, buf->s_pos,
 			buf->rapture_dissolve, buf->focus_block);
+		if (s == local && ink_count)
+		{
+			int changed = 0;
+			for (int i = 0; i < ink_count; ++i)
+			{
+				const int at = ink[i].at;
+				if (memcmp(&ink[i].cell, &out_ptr[at], sizeof(AnsiCell)))
+					ink[changed++] = {at, out_ptr[at]};
+			}
+			ink_count = changed;
+		}
+		else if (s > local && !buf->refl && buf->npc_max_hp > 0)
+		{
+			for (int i = 0; i < ink_count; ++i)
+				out_ptr[ink[i].at] = ink[i].cell;
+		}
 		if (out_report)
 		{
 			if (!buf->refl && buf->tracked_remote)
