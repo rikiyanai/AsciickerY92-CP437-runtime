@@ -4903,6 +4903,7 @@
           scheduleGameFrame();
           return;
         }
+        _lastGameFrame = tm;
         AsciickerLoop(tm);
       }
       function scheduleGameFrame() {
@@ -4910,7 +4911,13 @@
         var waiting = !!_rafId;
         if (!waiting) _rafId = window.requestAnimationFrame(displayGameFrame);
         if (document.visibilityState === "visible" && document.hasFocus())
-          _gameTimer = setTimeout(gameTimer, waiting ? 33 : 100);
+        {
+          // Budget from frame start. Adding a full delay after a costly
+          // Render() makes recovery slower on precisely the phones that need it.
+          var elapsed = performance.now() - _lastGameFrame;
+          var delay = waiting ? (elapsed > 100 ? 33 : Math.max(4, 33 - elapsed)) : 66;
+          _gameTimer = setTimeout(gameTimer, delay);
+        }
       }
       function resumeGameFrames() {
         if (_rafId && _gameTimer === null) scheduleGameFrame();
