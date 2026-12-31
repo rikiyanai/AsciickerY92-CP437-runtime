@@ -1,12 +1,14 @@
 # Asciicker Y9-2 Runtime
 
-## License
-
-Original project code is available under the [MIT License](LICENSE).
-
-Upstream Asciicker code remains MIT licensed with its original copyright notice. Bundled third party code and assets retain their respective terms. See [source attribution](docs/ATTRIBUTION.md) and `docs/licenses/`.
+[Try demo in the browser](https://rikiworld.com/AsciickerY92-CP437-runtime/)
 
 A fork of [msokalski/asciicker](https://github.com/msokalski/asciicker), a CP437 3D ASCII engine.
+
+This repository contains the Y9-2 C++ runtime: a multiplayer server, terminal
+client, WebAssembly client, maps, meshes, audio, sprites and actor appearance
+tools. The 3D glyph renderer is being refactored.
+
+The browser demo runs single player inside the page. See the [player guide](docs/player-guide.md) for controls.
 
 ## Play on Windows
 
@@ -27,12 +29,6 @@ menu, `asciicker numabe` to walk the current Numabe map, or `asciicker editor`
 to open its map editor. `asciicker --check` checks the installation without
 opening the game. Run the installer command again to update or retry a failed
 installation; it preserves local source edits.
-
-This repository contains the Y9-2 C++ runtime: a multiplayer server, terminal
-client, WebAssembly client, maps, meshes, audio, sprites and actor appearance
-tools. The 3D glyph renderer is being refactored.
-
-The renderer keeps the original CP437 byte-cell path for glyph IDs `0..255`. Y9-2 also supports manifest-declared extended glyph IDs through an extended-glyph sidecar, so the current runtime is not limited to CP437 even though that remains its compatibility fast path.
 
 ## Numabe map and HTML editor
 
@@ -96,16 +92,6 @@ CLI, Blender tools for A3D and AKM authoring, sprite rigs and the asciiid editor
 Engine components are split into modules rather than kept in `game.cpp`.
 
 
-## Runtime layout
-
-The repository has three main executable surfaces:
-
-1. The authoritative server simulates the game and owns multiplayer state.
-2. The native client runs the game in a terminal.
-3. The browser client uses WebAssembly and connects to the server over WebSocket.
-
-The repository also includes the map and asset formats, actor-appearance compiler inputs and generated tables, glyph manifests and atlases, and standalone contract tests used by those runtime paths.
-
 ## Build
 
 The top-level `Makefile` wraps the supported build commands:
@@ -130,7 +116,7 @@ make server
 make run-server
 ```
 
-For the browser client, build and serve it in another terminal:
+For the browser client with a separate local server, build and serve it in another terminal:
 
 ```sh
 make web
@@ -148,6 +134,12 @@ make run-terminal
 
 The repository's GitHub Actions workflow is configured to run the standalone checks, build the server on Linux, build the terminal client on macOS, and build the WebAssembly client on Linux.
 
+See [runtime reference](docs/runtime-reference.md) for client/server layout and extended glyphs.
+
 ## Source and licensing
 
 See [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) for upstream and Y9-2 source identities, asset provenance, and licensing information. The original Asciicker source license is preserved under `docs/licenses/`.
+
+Original project code is available under the [MIT License](LICENSE).
+
+Upstream Asciicker code remains MIT licensed with its original copyright notice. Bundled third party code and assets retain their respective terms. See [source attribution](docs/ATTRIBUTION.md) and `docs/licenses/`.

@@ -39,6 +39,7 @@
     "vendor/imgui/examples/example_sdl_opengl3/README.md",
     "vendor/imgui/misc/freetype/README.md",
     "vendor/png2rex-master/LICENSE",
-    "vendor/png2rex-master/README.md"
+    "vendor/png2rex-master/README.md",
+    "docs/runtime-reference.md"
   ]
 }
