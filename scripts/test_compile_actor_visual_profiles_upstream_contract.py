@@ -110,10 +110,11 @@ def test_server_dump_and_authored_bindings_cover_exact_same_keys() -> None:
         row.get("source_contract_kind", "upstream") == "upstream"
         for row in bindings.values()
     ) == 192
-    assert sum(
-        row.get("source_contract_kind") == "custom" for row in bindings.values()
-    ) == 61
     assert set(bindings) == {compiler._key_sort_tuple(key) for key in keys}
+    # Source-family counts cannot define the admitted runtime states. Validate
+    # the actual source ownership for every independently required server key.
+    for key in keys:
+        compiler._profile_for_binding(key, bindings[compiler._key_sort_tuple(key)])
 
 
 def test_local_ahsw_and_reachability_owners_are_deleted() -> None:

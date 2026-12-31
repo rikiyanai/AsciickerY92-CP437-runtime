@@ -47,7 +47,8 @@ def test_approved_character_and_rocket_assets_are_exact() -> None:
     wallace = sprites / "2026-08-12-030327-wallace.xp"
     gromit = sprites / "2026-08-12-030327-gromit.xp"
     assert _sha256(wallace) == "0e2bd7823d3aab79007df8a1c6c58150b5bb3c7718a75ce0ae9df27e88adbc3a"
-    assert _sha256(gromit) == "e2e2a4212fb57c70ffc615c4c8539e336f7a9bc08b88e6c3648f37ec2a9b5bb5"
+    # Paired checkpoint-snow-20261231 replaces the older companion artwork.
+    assert _sha256(gromit) == "3d31febf91327bb211e2e6400717e9de84dcd3d0fface6c22b53d52cc83d20f7"
     assert _sha256(sprites / "player-0000.xp") == (
         "5cbb0d4ac1b9d0e0dc721ed5cd30bec8eafd6afcab98383a77b8116d0859acad"
     )

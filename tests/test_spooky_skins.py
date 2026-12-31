@@ -35,7 +35,7 @@ SKINS = {"grandma": (203, 104), "dracula": (204, 105), "witch": (205, 106)}
 KIND_SHEET = {600: "body", 601: "body", 602: "plydie"}
 # On skis, see test_ski_visuals.py.
 SKI_KINDS = {605, 606}
-FIXED_PLAYER_POLICY = 1
+FULL_PLAYER_POLICY = 0
 
 
 def _sha256(path: Path) -> str:
@@ -60,7 +60,7 @@ def test_spooky_skin_assets_are_exact() -> None:
         assert _sha256(SPRITES / name) == digest, name
 
 
-def test_catalog_declares_fixed_player_profiles() -> None:
+def test_catalog_declares_equipment_capable_player_profiles() -> None:
     catalog = (REPO_ROOT / "server/actor_visual_catalog_source.h").read_text(encoding="utf-8")
     for name, (profile_id, skin_id) in SKINS.items():
         assert re.search(
@@ -68,7 +68,7 @@ def test_catalog_declares_fixed_player_profiles() -> None:
         )
         assert re.search(
             rf"\{{APPEARANCE_CATALOG_{name.upper()}_PROFILE_ID, {skin_id}, \"{name}_player\", "
-            r"nullptr, 0,\s*APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER\}",
+            r"nullptr, 0,\s*APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER\}",
             catalog,
         ), name
 
@@ -79,17 +79,19 @@ def test_catalog_declares_fixed_player_profiles() -> None:
         profile = profiles[profile_id]
         assert profile["skin_definition_id"] == skin_id
         assert profile["slug"] == f"{name}_player"
-        assert profile["reachability_policy"] == FIXED_PLAYER_POLICY
+        assert profile["reachability_policy"] == FULL_PLAYER_POLICY
         assert profile["starter_entries"] == []
 
 
-def test_reachable_keys_are_exactly_five_bare_kinds_per_skin() -> None:
+def test_original_five_bare_kinds_survive_shared_equipment_expansion() -> None:
     reach = _json("assets/actor_visual_profiles/current/server_reachable_keys.json")
-    assert reach["reachable_key_count"] == len(reach["reachable_keys"]) == 258
+    assert reach["reachable_key_count"] == len(reach["reachable_keys"])
     for _name, (_profile_id, skin_id) in SKINS.items():
         keys = [row["key"] for row in reach["reachable_keys"] if row["key"]["skin_id"] == skin_id]
-        assert sorted(key["presentation_kind_id"] for key in keys) == [600, 601, 602, 605, 606]
-        assert all(_is_bare_key(key) and key["future_slots"] == [] for key in keys)
+        bare = [key for key in keys if _is_bare_key(key)]
+        assert sorted(key["presentation_kind_id"] for key in bare) == [600, 601, 602, 605, 606]
+        assert all(key["future_slots"] == [] for key in bare)
+        assert any(k['head_item_id']==440 and k['weapon_item_id']==441 and k['mount_id']==972 for k in keys)
 
 
 def test_custom_contract_and_bindings_bind_body_and_plydie_sheets() -> None:
@@ -106,13 +108,13 @@ def test_custom_contract_and_bindings_bind_body_and_plydie_sheets() -> None:
 
     bindings = _json("assets/actor_visual_profiles/source/profile_bindings.json")
     reach = _json("assets/actor_visual_profiles/current/server_reachable_keys.json")
-    assert bindings["row_count"] == len(bindings["rows"]) == 258
+    assert bindings["row_count"] == len(bindings["rows"]) == reach["reachable_key_count"]
     assert bindings["server_reachability_hash"] == reach["server_reachability_hash"]
     for name, (_profile_id, skin_id) in SKINS.items():
         rows = {
             row["key"]["presentation_kind_id"]: row
             for row in bindings["rows"]
-            if row["key"]["skin_id"] == skin_id
+            if row["key"]["skin_id"] == skin_id and _is_bare_key(row["key"])
         }
         assert set(rows) == set(KIND_SHEET) | SKI_KINDS
         for kind, part in KIND_SHEET.items():
@@ -131,7 +133,8 @@ def test_generated_table_and_provenance_contain_spooky_rows() -> None:
         encoding="utf-8"
     )
     provenance = _json("assets/actor_visual_profiles/current/actor_visual_profile_provenance.json")
-    assert provenance["row_count"] == 258
+    reach = _json("assets/actor_visual_profiles/current/server_reachable_keys.json")
+    assert provenance["row_count"] == len(provenance['rows']) == reach['reachable_key_count']
     provenance_ids = {row["profile_id"] for row in provenance["rows"]}
     for name in SKINS:
         for kind in KIND_SHEET:
@@ -172,6 +175,7 @@ int main()
     Case("grandma", "grandma", 7);
     Case("DRACULA", "DRACULA", 7);
     Case("witch", "witch", 5);
+    Case("cooker", "cooker", 6);
     Case("zombie", "zombie", 6);
     Case("unterminated", "aaaaaaaaaaaaaaaa", 16);
     Case("grandma_trailing", "grandma\0junk", 12);
@@ -181,7 +185,7 @@ int main()
     printf("resolve null %u %s\n",
            (unsigned)kAppearanceSelectableSkins[index].appearance_profile_id,
            AppearanceSkinRequestOutcomeString(outcome));
-    const unsigned starts[] = {200, 201, 202, 203, 204, 205, 999};
+    const unsigned starts[] = {200, 201, 202, 203, 204, 205, 206, 999};
     for (unsigned start : starts)
         printf("next %u %u\n", start,
                (unsigned)kAppearanceSelectableSkins[NextAppearanceSelectableSkinIndex((uint16_t)start)]
@@ -225,6 +229,7 @@ def test_join_skin_request_parsing_and_invalid_fallback(harness_output: dict[str
         "grandma": "203 matched",
         "DRACULA": "204 matched",
         "witch": "205 matched",
+        "cooker": "206 matched",
         "grandma_trailing": "203 matched",
         "zombie": "201 invalid",
         "witchy": "201 invalid",
@@ -238,14 +243,16 @@ def test_skin_cycle_order_and_equipment_guard(harness_output: dict[str, str]) ->
     assert harness_output["next 201"] == "203"
     assert harness_output["next 203"] == "204"
     assert harness_output["next 204"] == "205"
-    assert harness_output["next 205"] == "201"
+    assert harness_output["next 205"] == "206"
+    assert harness_output["next 206"] == "201"
     # Non-selectable profiles (default full player, companion, unknown) cycle
     # back to the default skin instead of failing.
     assert harness_output["next 200"] == "201"
     assert harness_output["next 202"] == "201"
     assert harness_output["next 999"] == "201"
-    assert harness_output["equip 200"] == "1"
-    for profile_id in (201, 202, 203, 204, 205, 999):
+    for profile_id in (200, 201, 203, 204, 205, 206):
+        assert harness_output[f"equip {profile_id}"] == "1"
+    for profile_id in (202, 999):
         assert harness_output[f"equip {profile_id}"] == "0"
     assert harness_output["size cycle_struct"] == "2"
 
