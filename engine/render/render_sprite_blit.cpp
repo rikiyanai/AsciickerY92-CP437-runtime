@@ -276,6 +276,7 @@ void Renderer::RenderSprite(Inst* inst, Sprite* s, float pos[3], float yaw, int 
 	int ang = FacingSpriteAngleIndex(yaw, r->yaw, s->angles);
 	
 	buf->sprite = s;
+	buf->focus_block = inst && (GetInstFlags(inst) & INST_FOCUS_BLOCK);
 	buf->angle = ang;
 	buf->anim = anim;
 	if (is_item)
@@ -359,7 +360,7 @@ void Renderer::RenderSprite(Inst* inst, Sprite* s, float pos[3], float yaw, int 
 	r->sprites++;
 }
 
-SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve)
+SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve, bool focus_block)
 {
 	SpriteBlitDiagnostics diag;
 	diag.blit_pos_z = (float)pos[2];
@@ -510,7 +511,8 @@ SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int heigh
 
 				// spare is in full blocks, ref in half!
 				float height = (2 * src->spare + f->ref[2]) * 0.5f * dz_dy + pos[2]; // *height_scale + pos[2]; // transform!
-				if (cutaway && height > view_pos[2] && InOpening(2*x + 2, 2*y + 2))
+				if ((!refl && focus_block && BodyOpening(2*x + 2, 2*y + 2)) ||
+					(cutaway && height > view_pos[2] && InOpening(2*x + 2, 2*y + 2)))
                     continue;
                 const bool src_empty =
 					(src->bk == SPRITE_TRANSPARENT_INDEX && src->fg == SPRITE_TRANSPARENT_INDEX) ||

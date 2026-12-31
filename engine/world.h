@@ -155,6 +155,7 @@ enum INST_FLAGS
     INST_VISIBLE = 0x1,    // WHY 0x1: Instance is rendered (hidden instances skip query callbacks)
     INST_USE_TREE = 0x2,   // WHY 0x2: Instance participates in BSP tree (vs. flat list for volatile objects)
 	INST_VOLATILE = 0x4,   // WHY 0x4: Instance is temporary (NPCs, projectiles) -- skipped by editor save
+	INST_FOCUS_BLOCK = 0x100, // runtime-only on volatile world item instances
 	INST_SELECTED = 0x8    // WHY 0x8: Editor selection highlight flag
 };
 

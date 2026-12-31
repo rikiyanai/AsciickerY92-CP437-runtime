@@ -159,7 +159,8 @@ void Renderer::RenderFace(float coords[9], uint8_t colors[12], uint32_t visual, 
             {
                 const int i = (int)(s - cutaway->sample_buffer.ptr);
                 const int stride = cutaway->sample_buffer.w;
-                if (cutaway->InOpening(i % stride, i / stride))
+                if (cutaway->block_mesh ? cutaway->BodyOpening(i % stride, i / stride)
+                                        : cutaway->InOpening(i % stride, i / stride))
                     return;
             }
 			if (s->height < z)
@@ -466,7 +467,8 @@ void Renderer::RenderMesh(Inst* inst, Mesh* m, double* tm, void* cookie)
 
 	char asset[256] = {};
 	GetMeshName(m, asset, sizeof(asset) - 1);
-	r->cutaway_mesh = !global_refl_mode && Renderer::Scenery(asset);
+	r->block_mesh = inst && (GetInstFlags(inst) & INST_FOCUS_BLOCK);
+	r->cutaway_mesh = !global_refl_mode && (r->block_mesh || Renderer::Scenery(asset));
 	r->inst_tm = tm;
 	MatProduct(view_tm, tm, r->viewinst_tm);
 	QueryMesh(m, Renderer::RenderFace, r);

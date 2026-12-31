@@ -817,7 +817,7 @@ render_sort_and_blit:
 		// fallback_floor_z path here. See U3/FL-2023 for the open server-side fix.
 		SpriteBlitDiagnostics diag = r->RenderSprite(out_ptr, width, height,
 			buf->sprite, buf->refl, anim, frame, buf->angle, buf->s_pos,
-			buf->rapture_dissolve);
+			buf->rapture_dissolve, buf->focus_block);
 		if (out_report)
 		{
 			if (!buf->refl && buf->tracked_remote)

@@ -382,7 +382,7 @@ static void SyncAuthoritativePlacedBlockMeshInst(
 	if (!vis)
 		return;
 	// A preview moves with the player: outside of the tree nothing has to be rebuilt for it.
-	const int inst_flags = INST_VISIBLE | INST_VOLATILE | (is_preview ? 0 : INST_USE_TREE);
+	const int inst_flags = INST_VISIBLE | INST_VOLATILE | INST_FOCUS_BLOCK | (is_preview ? 0 : INST_USE_TREE);
 	if (!render_as_mesh || !world || !ai || !catalog_item ||
 		!catalog_item->world_mesh_path || !catalog_item->world_mesh_path[0])
 	{
@@ -826,6 +826,10 @@ bool UpdateAuthoritativeWorldItemAppearance(
 		g_web_render_stage_code = 44;
 		int reps[4] = { 0, 0, 0, 0 };
 		UpdateSpriteInst(world, vis->inst, spr3d, pos, yaw, anim, frame, reps);
+		const bool focus_block = (ai->v2_state_flags & APPEARANCE_ITEM_STATE_SOLO_BLOCK) ||
+			(catalog_item && catalog_item->world_mesh_path && catalog_item->world_mesh_path[0]);
+		SetInstFlags(vis->inst, (GetInstFlags(vis->inst) & ~INST_FOCUS_BLOCK) |
+			(focus_block ? INST_FOCUS_BLOCK : 0));
 
 		// FL-4137 #69 (2026-05-31): for placed-world rows whose catalog
 		// declares world_mesh_path, the visible body must render as the AKM

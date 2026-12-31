@@ -18,6 +18,13 @@ void RenderHpBars(
 		if (buf->refl || buf->rapture_body)
 			continue;
 
+		// Keep the entire companion bar clear of the player and nameplate.
+		const int dx = abs(buf->s_pos[0] - (((int)r->view_ofs[0] - 1) >> 1));
+		const int row = buf->s_pos[1] + 10 - (((int)r->view_ofs[1] - 1) >> 1);
+		if (!buf->is_local_player && ((row >= -5 && row <= 0 && dx <= 14) ||
+			(row >= 1 && row <= 9 && dx <= 6)))
+			continue;
+
 		if (buf->character && (uintptr_t)buf->character > 1)
 		{
 			// Character-backed player or NPC

@@ -65,6 +65,7 @@ struct SpriteRenderBuf
     bool tracked_remote;
     bool tracked_npc;
     bool is_local_player;
+    bool focus_block;
     int16_t remote_pid;    // slot index in others[], -1 if not a remote
     Character* character;
     uint8_t render_order_bias;
@@ -148,7 +149,7 @@ struct Renderer
     static void RenderFace(float coords[9], uint8_t colors[12], uint32_t visual, void* cookie /*Renderer*/);
 
     // unstatic -> needs R/W access to sample_buffer.ptr[].height for depth testing!
-    SpriteBlitDiagnostics RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve = 0);
+    SpriteBlitDiagnostics RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve = 0, bool focus_block = false);
 
     // transform
     double mul[6]; // 3x2 rot part
@@ -164,6 +165,13 @@ struct Renderer
     float view_dir[3];
     float view_pos[3];
     bool cutaway_mesh;
+    bool block_mesh;
+    bool BodyOpening(int x, int y) const
+    {
+        x -= (int)view_ofs[0];
+        y -= (int)view_ofs[1];
+        return y >= -2 && y <= 18 && abs(x) <= (y >= 13 ? 4 : 6);
+    }
     static bool Scenery(const char* name)
     {
         return name && (strstr(name, "tree") || strstr(name, "canopy") ||
