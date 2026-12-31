@@ -21,6 +21,8 @@ for (const [offset, key] of [[3,'COMPILED_TABLE_SHA256'],[68,'IDS_SHA256'],[133,
 join.write('walker', 327);
 
 // Run with --spacing to inspect the two actors after settling at the Moon spawn.
+const skiing = process.argv.includes('--ski');
+let requested = false, beforeSki = false, afterSki = false, patrol, moved = false, hit = false;
 const cross = process.argv.includes('--cross');
 const spacing = cross || process.argv.includes('--spacing');
 let clock = 1000, state, ack, companion;
@@ -33,6 +35,21 @@ function snapshot(packet) {
   const stride = b.readUInt16LE(10);
   assert.equal(stride, 88);
   for (let p = 12; p + stride <= b.length; p += stride) {
+    if (skiing) {
+      const id = b.readUInt16LE(p), kind = b.readUInt16LE(p+7);
+      if (id === 0) {
+        if (!requested && b.readUInt32LE(4) >= 5) {
+          assert.notEqual(kind, 605);
+          beforeSki = true;
+        }
+        if (requested && kind === 605) afterSki = true;
+        if (b.readInt16LE(p+26) < b.readInt16LE(p+28)) hit = true;
+      } else if (kind === 605 || kind === 606) {
+        const x = b.readFloatLE(p+10), y = b.readFloatLE(p+14);
+        patrol ??= {id, x, y};
+        if (id === patrol.id && Math.hypot(x-patrol.x,y-patrol.y) > 1) moved = true;
+      }
+    }
     if (b.readUInt16LE(p) === 50)
       companion = {tick:b.readUInt32LE(4), x:b.readFloatLE(p+10), y:b.readFloatLE(p+14)};
     if (b.readUInt16LE(p) === 0)
@@ -58,12 +75,27 @@ function run() {
       const move = Buffer.alloc(9);
       move[0] = 77; // M
       move.writeInt8(cross ? (t >= 15 && t < 20 ? 127 : 0) : spacing ? 0 : t >= 15 && t < 37 ? -127 : t >= 78 ? 127 : 0, 1);
+      if (skiing) {
+        move[1] = 0;
+        move[4] = 32;
+        if (!requested && t >= 10) {
+          const pickup = Buffer.alloc(16);
+          pickup.write('I'); pickup[1] = 1; pickup.writeUInt16LE(0x6500,2);
+          receive(2,pickup);
+          requested = true;
+        }
+      }
       move.writeInt16LE(-5740, 5);
       move.writeUInt16LE(++seq, 7);
       receive(2, move);
       if (t < 78) stop = state;
     }
     step();
+  }
+  if (skiing) {
+    console.log({beforeSki, requested, afterSki, patrol, moved, hit});
+    assert(beforeSki && requested && afterSki && moved && hit);
+    process.exit(0);
   }
   if (spacing) {
     if (cross) assert(state.x > -3, "short walk did not reach companion");

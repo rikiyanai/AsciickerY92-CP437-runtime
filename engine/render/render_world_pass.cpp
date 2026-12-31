@@ -152,17 +152,8 @@ void Renderer::RenderFace(float coords[9], uint8_t colors[12], uint32_t visual, 
 {
 	struct Shader
 	{
-		const Renderer* cutaway;
         void BlendVR(Sample*s, float z, const float* vr)
         {
-            if (cutaway && z > cutaway->view_pos[2])
-            {
-                const int i = (int)(s - cutaway->sample_buffer.ptr);
-                const int stride = cutaway->sample_buffer.w;
-                if (cutaway->block_mesh ? cutaway->BodyOpening(i % stride, i / stride)
-                                        : cutaway->InOpening(i % stride, i / stride))
-                    return;
-            }
 			if (s->height < z)
 			{
 				if (global_refl_mode)
@@ -231,7 +222,6 @@ void Renderer::RenderFace(float coords[9], uint8_t colors[12], uint32_t visual, 
 
 	Renderer* r = (Renderer*)cookie;
 	shader.water = r->water;
-	shader.cutaway = r->cutaway_mesh ? r : nullptr;
 
 	// temporarily, let's transform verts for each face separately
 
@@ -465,10 +455,6 @@ void Renderer::RenderMesh(Inst* inst, Mesh* m, double* tm, void* cookie)
 		r->add[0], r->add[1], r->add[2], 1.0
 	};
 
-	char asset[256] = {};
-	GetMeshName(m, asset, sizeof(asset) - 1);
-	r->block_mesh = inst && (GetInstFlags(inst) & INST_FOCUS_BLOCK);
-	r->cutaway_mesh = !global_refl_mode && (r->block_mesh || Renderer::Scenery(asset));
 	r->inst_tm = tm;
 	MatProduct(view_tm, tm, r->viewinst_tm);
 	QueryMesh(m, Renderer::RenderFace, r);

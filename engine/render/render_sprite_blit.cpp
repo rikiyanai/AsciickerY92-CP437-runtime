@@ -276,7 +276,6 @@ void Renderer::RenderSprite(Inst* inst, Sprite* s, float pos[3], float yaw, int 
 	int ang = FacingSpriteAngleIndex(yaw, r->yaw, s->angles);
 	
 	buf->sprite = s;
-	buf->focus_block = inst && (GetInstFlags(inst) & INST_FOCUS_BLOCK);
 	buf->angle = ang;
 	buf->anim = anim;
 	if (is_item)
@@ -360,7 +359,7 @@ void Renderer::RenderSprite(Inst* inst, Sprite* s, float pos[3], float yaw, int 
 	r->sprites++;
 }
 
-SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve, bool focus_block)
+SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve, bool local_body)
 {
 	SpriteBlitDiagnostics diag;
 	diag.blit_pos_z = (float)pos[2];
@@ -478,7 +477,6 @@ SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int heigh
 	static const float ds = 2.0 * (SPRITE_ZOOM * SPRITE_SCALE) / VISUAL_CELLS * 0.5 /*we're not dbl_wh*/;
 	static const float dz_dy = (float)(HEIGHT_SCALE / (cos(30 * M_PI / 180) * HEIGHT_CELLS * ds));
 
-	const bool cutaway = !refl && Scenery(s->name);
     for (int y = bottom; y < top; y++)
 	{
 		int fy = y - pos[1] + dy;
@@ -511,9 +509,6 @@ SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int heigh
 
 				// spare is in full blocks, ref in half!
 				float height = (2 * src->spare + f->ref[2]) * 0.5f * dz_dy + pos[2]; // *height_scale + pos[2]; // transform!
-				if ((!refl && focus_block && BodyOpening(2*x + 2, 2*y + 2)) ||
-					(cutaway && height > view_pos[2] && InOpening(2*x + 2, 2*y + 2)))
-                    continue;
                 const bool src_empty =
 					(src->bk == SPRITE_TRANSPARENT_INDEX && src->fg == SPRITE_TRANSPARENT_INDEX) ||
 					((src->gl == 32 || src->gl == 0) && src->bk == SPRITE_TRANSPARENT_INDEX) ||
@@ -578,7 +573,21 @@ SpriteBlitDiagnostics Renderer::RenderSprite(AnsiCell* ptr, int width, int heigh
 				};
 				if (water_pass)
 				{
-					// early rejection
+                    // Tint only hidden ink. Preserve occluder depth and all negative space.
+                    if (local_body && !refl && !src_empty && src->fg != SPRITE_SWOOSH_INDEX &&
+                        src->bk != SPRITE_SWOOSH_INDEX && !DepthPasses(s00) && !DepthPasses(s01) &&
+                        !DepthPasses(s10) && !DepthPasses(s11))
+                    {
+                        const int c = dst->bk - 16;
+                        int shade = c < 0 || c >= 216 ? 17 :
+                            16 + (c / 36 / 2) * 36 + (c / 6 % 6 / 2) * 6 + c % 6 / 2;
+                        dst->fg = dst->bk = shade == dst->bk ? 60 : shade;
+                        dst->gl = 219;
+                        drew_any = true;
+                        RecordDepthOutcome(0);
+                        continue;
+                    }
+                    // early rejection
 					if (src_empty)
 					{
 						// NOP

@@ -1634,8 +1634,14 @@ void Game::OnKeyb(GAME_KEYB keyb, int key)
 				ChatLog("Fly Mode: %s", session.fly_mode ? "ON" : "OFF");
 			}
 
-			if ((key == 'j' || key == 'J') && player.mount_state == MOUNT::NONE)
-			{
+			if ((key == 'j' || key == 'J') && !CanWearSkis(server))
+            {
+                const int pair = NearbySkis(this, server);
+                if (pair >= 0) RequestPickupAuthoritativeWorldItemByListIndex(this, pair);
+                else ChatLog("Find skis first");
+            }
+            else if ((key == 'j' || key == 'J') && player.mount_state == MOUNT::NONE)
+            {
 				session.ski_mode = !session.ski_mode;
 				ChatLog("Skis: %s", session.ski_mode ? "ON" : "OFF");
 			}
@@ -2015,10 +2021,11 @@ void Game::StartContact(int id, int x, int y, int b)
 
 	if (b == 1 && ui.has_touch && ui.menu_depth < 0 && !ui.show_inventory && !ui.show_keyb && !player.talk_box &&
 		player.mount_state == MOUNT::NONE &&
-		SkiButton(session.render_size[0], session.render_size[1]).contains(cp[0], cp[1]))
+		(CanWearSkis(server) || NearbySkis(this, server) >= 0) && SkiButton(session.render_size[0], session.render_size[1]).contains(cp[0], cp[1]))
 	{
-		session.ski_mode = !session.ski_mode;
-		con->action = Input::Contact::NONE;
+        if (CanWearSkis(server)) session.ski_mode = !session.ski_mode;
+        else RequestPickupAuthoritativeWorldItemByListIndex(this, NearbySkis(this, server));
+        con->action = Input::Contact::NONE;
 		con->drag = b;
 		con->pos[0] = con->drag_from[0] = x;
 		con->pos[1] = con->drag_from[1] = y;

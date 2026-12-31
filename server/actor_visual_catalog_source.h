@@ -134,6 +134,7 @@ static constexpr uint16_t APPEARANCE_CATALOG_GROMIT_PROFILE_ID = 202;
 static constexpr uint16_t APPEARANCE_CATALOG_GRANDMA_PROFILE_ID = 203;
 static constexpr uint16_t APPEARANCE_CATALOG_DRACULA_PROFILE_ID = 204;
 static constexpr uint16_t APPEARANCE_CATALOG_WITCH_PROFILE_ID = 205;
+static constexpr uint16_t APPEARANCE_CATALOG_COOKER_PROFILE_ID = 206;
 
 // Server catalog gameplay-kind vocabulary. These numeric ids must match
 // server_state.h::SVR_ITEM_GAMEPLAY_* because ServerState persists the value
@@ -170,6 +171,8 @@ static constexpr AppearanceCatalogProfileDef kAppearanceCatalogProfiles[] = {
 	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
 	{APPEARANCE_CATALOG_WITCH_PROFILE_ID, 106, "witch_player", nullptr, 0,
 	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
+	{APPEARANCE_CATALOG_COOKER_PROFILE_ID, 107, "cooker_player", nullptr, 0,
+	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
 };
 static constexpr int kAppearanceCatalogProfileCount =
 	sizeof(kAppearanceCatalogProfiles) / sizeof(kAppearanceCatalogProfiles[0]);
@@ -193,6 +196,7 @@ static constexpr AppearanceCatalogItemDef kAppearanceCatalogItems[] = {
 	{412,  APPEARANCE_SLOT_KIND_MOUNT, 950,  0,   APPEARANCE_CATALOG_GAMEPLAY_MOUNTABLE,  0,          0,          0.0f,       0.0f,      0, 0, 0, 0, 0.0f, 0.0f, 0.0f, "wolf_mountable",   "assets/sprites/wolfie.xp",               "assets/sprites/wolfie.xp"},
 	{413,  APPEARANCE_SLOT_KIND_MOUNT, 951,  0,   APPEARANCE_CATALOG_GAMEPLAY_MOUNTABLE,  0,          0,          0.0f,       0.0f,      0, 0, 0, 0, 0.0f, 0.0f, 0.0f, "bee_mountable",    "assets/sprites/bigbee.xp",               "assets/sprites/bigbee.xp"},
 	{APPEARANCE_CATALOG_ITEM_WEAPON_CROSSBOW_ID,  APPEARANCE_SLOT_KIND_WEAPON, 0,    APPEARANCE_PRESENTATION_KIND_IDLE_WALK, APPEARANCE_CATALOG_GAMEPLAY_WEAPON, 0,          1,          14.0f,      1.25f,     0, 0, 0, 0, 0.0f, 0.0f, 0.0f, "weapon_crossbow",  "assets/sprites/item-crossbow.xp",        "assets/sprites/item-crossbow.xp"},
+	{418, 0, 0, 0, APPEARANCE_CATALOG_GAMEPLAY_LOOT, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, "skis", "assets/sprites/item-skis.xp", "assets/sprites/item-skis.xp"},
 	// FL-4137: definition 420 wired to the real authored angle-atlas block.
 	// 2026-05-29 reset: the 28 May commit replaced this with procedurally
 	// generated 1-cell-tall strip XPs ("step / taller / thicker", angles='0',

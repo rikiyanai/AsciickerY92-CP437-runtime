@@ -65,7 +65,6 @@ struct SpriteRenderBuf
     bool tracked_remote;
     bool tracked_npc;
     bool is_local_player;
-    bool focus_block;
     int16_t remote_pid;    // slot index in others[], -1 if not a remote
     Character* character;
     uint8_t render_order_bias;
@@ -149,7 +148,7 @@ struct Renderer
     static void RenderFace(float coords[9], uint8_t colors[12], uint32_t visual, void* cookie /*Renderer*/);
 
     // unstatic -> needs R/W access to sample_buffer.ptr[].height for depth testing!
-    SpriteBlitDiagnostics RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve = 0, bool focus_block = false);
+    SpriteBlitDiagnostics RenderSprite(AnsiCell* ptr, int width, int height, Sprite* s, bool refl, int anim, int frame, int angle, int pos[3], uint8_t rapture_dissolve = 0, bool local_body = false);
 
     // transform
     double mul[6]; // 3x2 rot part
@@ -164,26 +163,6 @@ struct Renderer
     // perspective test
     float view_dir[3];
     float view_pos[3];
-    bool cutaway_mesh;
-    bool block_mesh;
-    bool BodyOpening(int x, int y) const
-    {
-        x -= (int)view_ofs[0];
-        y -= (int)view_ofs[1];
-        return y >= -2 && y <= 18 && abs(x) <= (y >= 13 ? 4 : 6);
-    }
-    static bool Scenery(const char* name)
-    {
-        return name && (strstr(name, "tree") || strstr(name, "canopy") ||
-                        strstr(name, "toy_rocket_ship.akm"));
-    }
-    // Sample space, relative to the camera target at the player's feet.
-    bool InOpening(int x, int y) const
-    {
-        x -= (int)view_ofs[0];
-        y -= (int)view_ofs[1] + 10;
-        return 2*x*x + y*y <= 225;
-    }
     float view_ofs[2]; // dw/2 + shift[0]*2, dh/2 + shift[1]*2
     float focal;
 

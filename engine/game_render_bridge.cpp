@@ -1914,14 +1914,14 @@ void Game::Render(uint64_t _stamp, AnsiCell* ptr, int width, int height)
 			if (map_tab.w) DrawMiniText(ptr, width, height, map_tab.x, map_tab.y + 1, "[ MAP ]", 231, 16, map_tab.w);
 		}
 		if (ui.has_touch && !ui.show_inventory && !ui.main_menu && ui.menu_depth < 0 && !ui.show_keyb &&
-			!player.talk_box && player.mount_state == MOUNT::NONE)
+			!player.talk_box && player.mount_state == MOUNT::NONE && (CanWearSkis(server) || NearbySkis(this, server) >= 0))
 		{
 			const SkiButtonBounds button = SkiButton(width, height);
 			const uint8_t color = session.ski_mode ? 102 : 37;
 			for (int y = button.y; y < button.y + button.h; y++)
 				for (int x = button.x; x < button.x + button.w; x++)
 					DrawMiniText(ptr, width, height, x, y, "\xDB", y == button.y ? 16 : color, color, 1);
-			const char* text = SkiButtonText(session.ski_mode);
+			const char* text = CanWearSkis(server) ? SkiButtonText(session.ski_mode) : "TAKE SKIS";
 			const int length = (int)strlen(text);
 			if (button.w)
 				DrawMiniText(ptr, width, height, button.x + (button.w - length) / 2, button.y + 3, text, 231, color, length);

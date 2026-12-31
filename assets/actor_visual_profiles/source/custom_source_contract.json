@@ -2,7 +2,7 @@
   "schema": "actor_visual_custom_source_contract/v1",
   "authority": true,
   "source_owner": "target-authored standalone actor sheets",
-  "entry_count": 44,
+  "entry_count": 48,
   "entries": [
     {
       "source_xp": "assets/sprites/2026-08-12-030327-wallace.xp",
@@ -22,8 +22,8 @@
     {
       "source_xp": "assets/sprites/2026-08-12-030327-gromit.xp",
       "source_xp_id": "2026-08-12-030327-gromit",
-      "source_sha256": "e2e2a4212fb57c70ffc615c4c8539e336f7a9bc08b88e6c3648f37ec2a9b5bb5",
-      "source_commit": "f9ca59759fd46828e6cc320428ec7e6132dd4648",
+      "source_sha256": "3d31febf91327bb211e2e6400717e9de84dcd3d0fface6c22b53d52cc83d20f7",
+      "source_commit": "b9084674693143c7ababaa6a35539875ad0ff4c5",
       "source_kind": "VERIFIED_STATE_LAYER",
       "visual_layer_index": 2,
       "render_operations": [
@@ -32,7 +32,7 @@
       "semantic_contributions": [
         "companion_body_gromit"
       ],
-      "review_unit_id": "gromit-approved-sheet-L2"
+      "review_unit_id": "gromit-repaired-sheet-L2"
     },
     {
       "source_xp": "assets/sprites/2026-10-08-grandma-body.xp",
@@ -735,6 +735,72 @@
         "skis_and_poles"
       ],
       "review_unit_id": "ski-witch-L2"
-    }
+    },
+      {
+        "source_xp": "assets/sprites/cooker-body.xp",
+        "source_xp_id": "cooker-body",
+        "source_sha256": "40bd68fa5d89bcc23f3d41cbbf03c9b50d647fc32fef9051ab3f4dba8e76156b",
+        "source_commit": "86d3a3ce2b072bffa0eb69af7c326ec3bd09142e",
+        "source_kind": "VERIFIED_STATE_LAYER",
+        "visual_layer_index": 2,
+        "render_operations": [
+          "seed_l2_base_accumulator"
+        ],
+        "semantic_contributions": [
+          "actor_body_cooker"
+        ],
+        "review_unit_id": "cooker-source-body-sheet-L2",
+        "source_origin": "asciicker-rust-port engine-port/assets/sprites/cooker-body.xp"
+      },
+      {
+        "source_xp": "assets/sprites/cooker-plydie.xp",
+        "source_xp_id": "cooker-plydie",
+        "source_sha256": "afa640d529f1ff681f85b3549faef7d304a954f51a79c49b69b20a3cc7907740",
+        "source_commit": "13e6fe7606214b64cc2534ff07436ec033a4c3ed",
+        "source_kind": "VERIFIED_STATE_LAYER",
+        "visual_layer_index": 2,
+        "render_operations": [
+          "seed_l2_base_accumulator"
+        ],
+        "semantic_contributions": [
+          "actor_death_cooker"
+        ],
+        "review_unit_id": "cooker-source-plydie-sheet-L2",
+        "source_origin": "asciicker-rust-port engine-port/assets/sprites/cooker-plydie.xp"
+      },
+      {
+        "source_xp": "assets/sprites/ski-cooker.xp",
+        "source_xp_id": "ski-cooker",
+        "source_sha256": "7f9e64dec7d48790882454d4c6c6f51ebb038ffe8448cc6b038df3fae5557bb8",
+        "source_commit": "13e6fe7606214b64cc2534ff07436ec033a4c3ed",
+        "source_origin": "asciicker-rust-port engine-port/assets/sprites/ski-cooker.xp",
+        "source_kind": "VERIFIED_STATE_LAYER",
+        "visual_layer_index": 2,
+        "render_operations": [
+          "seed_l2_base_accumulator"
+        ],
+        "semantic_contributions": [
+          "actor_body_cooker",
+          "skis_and_poles"
+        ],
+        "review_unit_id": "ski-cooker-L2"
+      },
+      {
+        "source_xp": "assets/sprites/ski-attack-cooker.xp",
+        "source_xp_id": "ski-attack-cooker",
+        "source_sha256": "206aa374429ddf705bdc9ecb687ac1ec30ac62dffc103670ca83d58989f77e21",
+        "source_commit": "13e6fe7606214b64cc2534ff07436ec033a4c3ed",
+        "source_origin": "asciicker-rust-port engine-port/assets/sprites/ski-attack-cooker.xp",
+        "source_kind": "VERIFIED_STATE_LAYER",
+        "visual_layer_index": 2,
+        "render_operations": [
+          "seed_l2_base_accumulator"
+        ],
+        "semantic_contributions": [
+          "actor_body_cooker",
+          "skis_and_poles"
+        ],
+        "review_unit_id": "ski-attack-cooker-L2"
+      }
   ]
 }

@@ -4931,6 +4931,7 @@ static void SvrConsumeOwnedLootItem(ServerState* state, int ci, SvrItemState* it
 {
     if (!state || !it || ci < 0 || ci >= SVR_MAX_CLIENTS)
         return;
+    if (it->item_definition_id == 418) return;
     if (!SvrOwnedItemCanBeConsumed(it, (uint16_t)ci))
     {
         SvrRuntimeDiagLog(state,
@@ -5291,7 +5292,7 @@ void SvrInitNpcs(ServerState* state)
            state->npc_count);
 }
 
-static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id)
+static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id, bool skier = false)
 {
     if (!state || owner_player_id < 0 || owner_player_id >= SVR_MAX_CLIENTS)
         return false;
@@ -5300,7 +5301,7 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id)
     if (!SvrLoadActorVisualProfileCatalog(&cache))
         return false;
     const SvrActorVisualProfileCatalogProfileDef* profile =
-        SvrFindAppearanceProfileById(&cache, APPEARANCE_CATALOG_GROMIT_PROFILE_ID);
+        SvrFindAppearanceProfileById(&cache, skier ? APPEARANCE_CATALOG_COOKER_PROFILE_ID : APPEARANCE_CATALOG_GROMIT_PROFILE_ID);
     if (!profile)
         return false;
 
@@ -5308,7 +5309,8 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id)
     int npc_index = -1;
     for (int i = 0; i < state->npc_count; i++)
     {
-        if (state->npcs[i].disposition == SVR_NPC_COMPANION &&
+        if (skier && state->npcs[i].on_skis) return true;
+        if (!skier && state->npcs[i].disposition == SVR_NPC_COMPANION &&
             state->npcs[i].owner_player_id == (uint16_t)owner_player_id)
         {
             npc = &state->npcs[i];
@@ -5333,8 +5335,9 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id)
     const SvrPlayerState* owner = &state->players[owner_player_id];
     npc->active = true;
     npc->entity_id = SVR_MAX_CLIENTS + npc_index;
-    npc->disposition = SVR_NPC_COMPANION;
-    npc->owner_player_id = (uint16_t)owner_player_id;
+    npc->on_skis = skier;
+    npc->disposition = skier ? SVR_NPC_HOSTILE : SVR_NPC_COMPANION;
+    npc->owner_player_id = skier ? 0xFFFF : (uint16_t)owner_player_id;
     npc->target_id = (uint16_t)owner_player_id;
     npc->target_is_player = true;
     npc->spawn_gen_index = -1;
@@ -5355,6 +5358,7 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id)
     npc->pos[0] = owner->pos[0] - 4.0f;
     npc->pos[1] = owner->pos[1] - 3.0f;
 #endif
+    if (skier) { npc->pos[0] = owner->pos[0] + 20; npc->pos[1] = owner->pos[1] + 16; }
     npc->pos[2] = SvrSampleTerrainHeight(
         state->terrain, npc->pos[0], npc->pos[1], owner->pos[2]);
     memcpy(npc->spawn_pos, npc->pos, sizeof(npc->pos));
@@ -5364,7 +5368,7 @@ static bool SvrEnsurePlayerCompanion(ServerState* state, int owner_player_id)
                                 profile,
                                 SVR_APPEARANCE_SOURCE_SCENE_PROFILE,
                                 SVR_APPEARANCE_SUBJECT_SCENE_ROLE,
-                                "gromit_companion");
+                                skier ? "ski_patrol" : "gromit_companion");
     SvrSyncAppearanceCompiledActorVisualKeyDimensions(
         &npc->appearance, APPEARANCE_PRESENTATION_KIND_IDLE_WALK, true);
     SvrRefreshNpcPresentationKind(state, npc);
@@ -6053,8 +6057,34 @@ static bool SvrBootstrapAlive(ServerState* state, int ci, const char* reason)
 
     SvrRefreshPlayerPresentationKind(state, ps);
 
+#ifdef ASCIICKER_SOLO_WEB
+    bool supplied = false;
+    for (const auto& item : state->items)
+        if (item.active && item.item_definition_id == 418) supplied = true;
+    const int ski_slot = supplied ? -1 : SvrFindFreeItemSlot(state);
+    if (ski_slot >= 0)
+    {
+        auto& pair = state->items[ski_slot];
+        uint16_t id = 0x6500;
+        while (SvrItemIdInUse(state, id)) ++id;
+        pair = {};
+        pair.active = true;
+        pair.item_id = id;
+        pair.item_definition_id = 418;
+        pair.owner_id = 0xffff;
+        pair.gameplay_kind = SVR_ITEM_GAMEPLAY_LOOT;
+        pair.placed_flags = SVR_PLACED_ITEM_EXPLICIT_PICKUP_ONLY;
+        pair.source_kind = SVR_ITEM_SOURCE_MAP_A3D;
+        pair.pos[0] = ps->pos[0];
+        pair.pos[1] = ps->pos[1] - 4;
+        pair.pos[2] = SvrSampleTerrainHeight(state->terrain, pair.pos[0], pair.pos[1], ps->pos[2]);
+    }
+#endif
     if (!SvrEnsurePlayerCompanion(state, ci))
         printf("[companion] failed to spawn owner=%d tick=%u\n", ci, (unsigned)state->tick);
+#ifdef ASCIICKER_SOLO_WEB
+    SvrEnsurePlayerCompanion(state, ci, true);
+#endif
 
     return true;
 }
@@ -6503,9 +6533,10 @@ static void SvrRefreshNpcPresentationKind(ServerState* state, SvrNpcState* npc)
     npc->combat_state = SvrDeriveNpcCombatState(state, npc);
     SvrActorVisualProfileCatalog cache = {};
     SvrLoadActorVisualProfileCatalog(&cache);
-    const uint16_t next_presentation_kind = SvrFindActorVisualPresentationKindForState(
+    uint16_t next_presentation_kind = SvrFindActorVisualPresentationKindForState(
         npc->life_state, npc->locomotion_state, npc->combat_state, npc->mount_state,
         &npc->appearance);
+    if (npc->on_skis) next_presentation_kind = SvrPresentationKindOnSkis(next_presentation_kind);
     SvrUpdatePresentationEpoch(next_presentation_kind, &npc->presentation_kind_id,
                                &npc->presentation_started_tick, state->tick,
                                "npc", (uint32_t)(npc - state->npcs));
@@ -8509,6 +8540,19 @@ static void SvrUpdateNpcAI(ServerState* state)
             }
         }
 
+        if (npc->on_skis && (best_target < 0 || min_dist >= 50.0f))
+        {
+            npc->target_id = 0xffff;
+            npc->target_is_player = false;
+            float phase = state->tick * 0.018f;
+            float dx = npc->spawn_pos[0] + cosf(phase)*14 - npc->pos[0];
+            float dy = npc->spawn_pos[1] + sinf(phase)*14 - npc->pos[1];
+            float length = fmaxf(1, sqrtf(dx*dx+dy*dy));
+            npc->intent_force[0] = dx/length;
+            npc->intent_force[1] = dy/length;
+            npc->intent_dir = atan2f(dy,dx)*180.0f/M_PI + 90;
+            continue;
+        }
         npc->target_id = (best_target >= 0) ? best_target : 0xFFFF;
         npc->target_is_player = (best_target >= 0);
 
@@ -9602,6 +9646,15 @@ static void ServerTick(ServerState* state) // FL-2957: main server tick — tick
             // Law 7 gate — matches pio.fly above (FL-1760 / RQ-029).
             step_input.fly = state->debug_fly_mode_enabled && ((ps->input_flags & 0x02) != 0);
             step_input.ski = (ps->input_flags & MP_MOVE_FLAG_SKI) != 0 && SvrPlayerCanSki(ps);
+#ifdef ASCIICKER_SOLO_WEB
+            if (step_input.ski)
+            {
+                step_input.ski = false;
+                for (const auto& it : state->items)
+                    if (it.active && it.owner_id == ps - state->players && it.item_definition_id == 418)
+                    { step_input.ski = true; break; }
+            }
+#endif
 
             if (measure_players_breakdown)
                 step_component_start_us = a3dGetTime();
@@ -9970,7 +10023,8 @@ static void ServerTick(ServerState* state) // FL-2957: main server tick — tick
                 step_input.x_force = intent_x;
                 step_input.y_force = intent_y;
                 step_input.z_force = 0.0f;
-                step_input.yaw = npc->intent_dir;
+                step_input.ski = npc->on_skis && npc->hp > 0;
+                step_input.yaw = step_input.ski ? 0.0f : npc->intent_dir;
                 step_input.jump = npc->jump_request;
                 step_input.fly = false;
 

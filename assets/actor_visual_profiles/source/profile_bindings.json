@@ -2,9 +2,9 @@
   "schema": "actor_visual_profile_source_bindings/v1",
   "authority": true,
   "source_owner": "ActorVisualProfile authored exact-key bindings",
-  "server_reachability_hash": "acee99387f8b1cb0d11e8392aa12ca0f7541dbd022c8f06925af3f166207c39d",
+  "server_reachability_hash": "56d8d9278b1a25cfa48e1d44bbae6ac1882e424b8580d1f6b081e2ec0fcf86f4",
   "upstream_contract_freeze_sha256": "ab8490bd1c88bdbc0864a264af609b014733081b9fc0c65b905618162a4b1798",
-  "row_count": 253,
+  "row_count": 258,
   "rows": [
     {
       "key": {
@@ -8375,7 +8375,7 @@
       "extension_overlay_xp": "",
       "extension_overlay_source_xp_id": "",
       "source_contract_kind": "custom",
-      "source_commit": "f9ca59759fd46828e6cc320428ec7e6132dd4648",
+      "source_commit": "b9084674693143c7ababaa6a35539875ad0ff4c5",
       "composition_kind": "target_authored_standalone"
     },
     {
@@ -10030,6 +10030,226 @@
       "source_contract_kind": "custom",
       "source_commit": "b3d82c6f707e355259de117c1fccd6995fc9c0ae",
       "composition_kind": "target_authored_standalone"
-    }
+    },
+      {
+        "key": {
+          "actor_style_id": 0,
+          "chest_item_id": 0,
+          "chest_style_id": 0,
+          "future_item_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_slot_kind_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_style_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "head_item_id": 0,
+          "head_style_id": 0,
+          "mount_id": 0,
+          "presentation_kind_id": 600,
+          "rig_id": 0,
+          "shield_item_id": 0,
+          "shield_style_id": 0,
+          "skin_id": 107,
+          "variation_id": 0,
+          "weapon_item_id": 0,
+          "weapon_style_id": 0
+        },
+        "profile_id": "cooker_p600_m0",
+        "source_xp": "assets/sprites/cooker-body.xp",
+        "source_xp_id": "cooker-body",
+        "extension_overlay_xp": "",
+        "extension_overlay_source_xp_id": "",
+        "source_contract_kind": "custom",
+        "source_commit": "86d3a3ce2b072bffa0eb69af7c326ec3bd09142e",
+        "composition_kind": "target_authored_standalone"
+      },
+      {
+        "key": {
+          "actor_style_id": 0,
+          "chest_item_id": 0,
+          "chest_style_id": 0,
+          "future_item_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_slot_kind_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_style_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "head_item_id": 0,
+          "head_style_id": 0,
+          "mount_id": 0,
+          "presentation_kind_id": 601,
+          "rig_id": 0,
+          "shield_item_id": 0,
+          "shield_style_id": 0,
+          "skin_id": 107,
+          "variation_id": 0,
+          "weapon_item_id": 0,
+          "weapon_style_id": 0
+        },
+        "profile_id": "cooker_p601_m0",
+        "source_xp": "assets/sprites/cooker-body.xp",
+        "source_xp_id": "cooker-body",
+        "extension_overlay_xp": "",
+        "extension_overlay_source_xp_id": "",
+        "source_contract_kind": "custom",
+        "source_commit": "86d3a3ce2b072bffa0eb69af7c326ec3bd09142e",
+        "composition_kind": "target_authored_standalone"
+      },
+      {
+        "key": {
+          "actor_style_id": 0,
+          "chest_item_id": 0,
+          "chest_style_id": 0,
+          "future_item_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_slot_kind_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_style_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "head_item_id": 0,
+          "head_style_id": 0,
+          "mount_id": 0,
+          "presentation_kind_id": 602,
+          "rig_id": 0,
+          "shield_item_id": 0,
+          "shield_style_id": 0,
+          "skin_id": 107,
+          "variation_id": 0,
+          "weapon_item_id": 0,
+          "weapon_style_id": 0
+        },
+        "profile_id": "cooker_p602_m0",
+        "source_xp": "assets/sprites/cooker-plydie.xp",
+        "source_xp_id": "cooker-plydie",
+        "extension_overlay_xp": "",
+        "extension_overlay_source_xp_id": "",
+        "source_contract_kind": "custom",
+        "source_commit": "13e6fe7606214b64cc2534ff07436ec033a4c3ed",
+        "composition_kind": "target_authored_standalone"
+      },
+      {
+        "key": {
+          "actor_style_id": 0,
+          "chest_item_id": 0,
+          "chest_style_id": 0,
+          "future_item_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_slot_kind_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_style_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "head_item_id": 0,
+          "head_style_id": 0,
+          "mount_id": 0,
+          "presentation_kind_id": 605,
+          "rig_id": 0,
+          "shield_item_id": 0,
+          "shield_style_id": 0,
+          "skin_id": 107,
+          "variation_id": 0,
+          "weapon_item_id": 0,
+          "weapon_style_id": 0
+        },
+        "profile_id": "cooker_p605_m0",
+        "source_xp": "assets/sprites/ski-cooker.xp",
+        "source_xp_id": "ski-cooker",
+        "extension_overlay_xp": "",
+        "extension_overlay_source_xp_id": "",
+        "source_contract_kind": "custom",
+        "source_commit": "13e6fe7606214b64cc2534ff07436ec033a4c3ed",
+        "composition_kind": "target_authored_standalone"
+      },
+      {
+        "key": {
+          "actor_style_id": 0,
+          "chest_item_id": 0,
+          "chest_style_id": 0,
+          "future_item_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_slot_kind_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "future_style_ids": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "head_item_id": 0,
+          "head_style_id": 0,
+          "mount_id": 0,
+          "presentation_kind_id": 606,
+          "rig_id": 0,
+          "shield_item_id": 0,
+          "shield_style_id": 0,
+          "skin_id": 107,
+          "variation_id": 0,
+          "weapon_item_id": 0,
+          "weapon_style_id": 0
+        },
+        "profile_id": "cooker_p606_m0",
+        "source_xp": "assets/sprites/ski-attack-cooker.xp",
+        "source_xp_id": "ski-attack-cooker",
+        "extension_overlay_xp": "",
+        "extension_overlay_source_xp_id": "",
+        "source_contract_kind": "custom",
+        "source_commit": "13e6fe7606214b64cc2534ff07436ec033a4c3ed",
+        "composition_kind": "target_authored_standalone"
+      }
   ]
 }

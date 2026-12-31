@@ -18,16 +18,16 @@ static constexpr uint8_t MP_MOVE_FLAG_SKI = 1u << 5;
 // All speeds are those of characters and all times are 60 Hz frames.
 static constexpr float kMpSkiGravity = 1.0f;
 // Pushing gets weaker with speed and does nothing from this on.
-static constexpr float kMpSkiPushSpeed = 10.5f;
-static constexpr float kMpSkiPush = 1.0f;
-static constexpr float kMpSkiBrake = 0.6f;
-static constexpr float kMpSkiMaxSpeed = 20.0f;
+static constexpr float kMpSkiPushSpeed = 16.5f;
+static constexpr float kMpSkiPush = 1.25f;
+static constexpr float kMpSkiBrake = 0.95f;
+static constexpr float kMpSkiMaxSpeed = 27.0f;
 // What the snow leaves of the speed along the skis and to their side.
-static constexpr float kMpSkiGlide = 0.985f;
-static constexpr float kMpSkiGrip = 0.75f;
+static constexpr float kMpSkiGlide = 0.995f;
+static constexpr float kMpSkiGrip = 0.84f;
 // The share of the speed lost to the side that a turn keeps.
 static constexpr float kMpSkiCarve = 0.5f;
-static constexpr float kMpSkiFriction = 0.03f;
+static constexpr float kMpSkiFriction = 0.012f;
 // Skis at rest stay there if the slope pulls no harder.
 static constexpr float kMpSkiHold = 0.08f;
 static constexpr float kMpSkiStill = 0.5f;

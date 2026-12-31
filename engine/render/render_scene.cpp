@@ -3,6 +3,7 @@
 // Extracted from engine/render.cpp.
 // SEE ALSO: render.h, render_internal.h
 
+#include <algorithm>
 #include "render_internal.h"
 #include "matrix.h"
 #include "render_stage_resolve.h"
@@ -778,22 +779,20 @@ render_sort_and_blit:
 	if (local >= 0)
 	{
 		const SpriteRenderBuf player = r->sprites_alloc[local];
-		for (int i = 0; i < r->sprites; ++i)
-		{
-			const SpriteRenderBuf& b = r->sprites_alloc[i];
-			if (b.refl || b.npc_max_hp <= 0 || b.rapture_body ||
-				abs(b.s_pos[0] - player.s_pos[0]) > 12 ||
-				abs(b.s_pos[1] - player.s_pos[1]) > 14) continue;
-			first_npc = i;
-			break;
-		}
-		if (first_npc >= 0 && first_npc < local)
-		{
-			for (int i = local; i > first_npc; --i)
-				r->sprites_alloc[i] = r->sprites_alloc[i-1];
-			local = first_npc;
-			r->sprites_alloc[local] = player;
-		}
+        // Resolve static scenery before the body, then nearby actors in original order.
+        int write = 0;
+        for (int i = 0; i < r->sprites; ++i)
+            if (i != local) r->sprites_alloc[write++] = r->sprites_alloc[i];
+        auto* start = r->sprites_alloc;
+        auto* split = std::stable_partition(start, start + write, [&](const SpriteRenderBuf& b) {
+            return b.refl || b.npc_max_hp <= 0 || b.rapture_body ||
+                abs(b.s_pos[0] - player.s_pos[0]) > 12 ||
+                abs(b.s_pos[1] - player.s_pos[1]) > 14;
+        });
+        local = int(split - start);
+        if (local < write) first_npc = local + 1;
+        for (int i = write; i > local; --i) start[i] = start[i-1];
+        start[local] = player;
 	}
 	struct PlayerInk { int at; AnsiCell cell; };
 	PlayerInk ink[13 * 16];
@@ -858,7 +857,7 @@ render_sort_and_blit:
 		}
 		SpriteBlitDiagnostics diag = r->RenderSprite(out_ptr, width, height,
 			buf->sprite, buf->refl, anim, frame, buf->angle, buf->s_pos,
-			buf->rapture_dissolve, buf->focus_block);
+			buf->rapture_dissolve, buf->is_local_player && !buf->rapture_body);
 		if (s == local && ink_count)
 		{
 			int changed = 0;

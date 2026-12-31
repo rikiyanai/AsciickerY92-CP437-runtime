@@ -562,6 +562,7 @@ enum SvrNpcDisposition : uint8_t
 // ─── NPC State (authoritative, tick thread only) ─────────────────
 struct SvrNpcState
 {
+    bool on_skis;
     bool active;
     uint16_t entity_id;       // SVR_MAX_CLIENTS + npc_index
     SvrAuthoritativeAppearanceState appearance;
