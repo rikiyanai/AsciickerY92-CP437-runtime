@@ -21,7 +21,8 @@ for (const [offset, key] of [[3,'COMPILED_TABLE_SHA256'],[68,'IDS_SHA256'],[133,
 join.write('walker', 327);
 
 // Run with --spacing to inspect the two actors after settling at the Moon spawn.
-const spacing = process.argv.includes('--spacing');
+const cross = process.argv.includes('--cross');
+const spacing = cross || process.argv.includes('--spacing');
 let clock = 1000, state, ack, companion;
 Object.defineProperty(performance, 'now', {value: () => clock});
 let firstPair;
@@ -56,7 +57,7 @@ function run() {
       const t = state?.tick || 0;
       const move = Buffer.alloc(9);
       move[0] = 77; // M
-      move.writeInt8(spacing ? 0 : t >= 15 && t < 37 ? -127 : t >= 78 ? 127 : 0, 1);
+      move.writeInt8(cross ? (t >= 15 && t < 20 ? 127 : 0) : spacing ? 0 : t >= 15 && t < 37 ? -127 : t >= 78 ? 127 : 0, 1);
       move.writeInt16LE(-5740, 5);
       move.writeUInt16LE(++seq, 7);
       receive(2, move);
@@ -65,6 +66,7 @@ function run() {
     step();
   }
   if (spacing) {
+    if (cross) assert(state.x > -3, "short walk did not reach companion");
     assert(firstPair !== undefined && state.tick > 120 && companion.tick > 120);
     const yaw = -57.4 * Math.PI / 180;
     const dx = state.x - companion.x, dy = state.y - companion.y;

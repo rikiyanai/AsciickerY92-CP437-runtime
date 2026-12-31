@@ -8356,12 +8356,27 @@ static void SvrUpdateNpcAI(ServerState* state)
             float dx = owner->pos[0] - npc->pos[0];
             float dy = owner->pos[1] - npc->pos[1];
             float dist = sqrtf(dx * dx + dy * dy);
-            if (dist > 60.0f)
+            bool recover = dist > 60.0f;
+#ifdef ASCIICKER_SOLO_WEB
+            // A short walk can trap the companion against the launch pad.
+            // Allow ordinary crossings. After 18 crowded ticks, use the
+            // grounded catch-up path on the other side of the player.
+            const float side_yaw = owner->input_yaw * (float)(M_PI / 180.0);
+            const float c = cosf(side_yaw), s = sinf(side_yaw);
+            const float offset = dx * c + dy * s;
+            if (dist <= 9.0f && fabsf(offset) < 4.5f)
+                recover = ++npc->stuck_counter >= 18;
+            else
+                npc->stuck_counter = 0;
+#endif
+            if (recover)
             {
 #ifdef ASCIICKER_SOLO_WEB
-                const float side_yaw = owner->input_yaw * (float)(M_PI / 180.0);
-                npc->pos[0] = owner->pos[0] + 7.0f * cosf(side_yaw);
-                npc->pos[1] = owner->pos[1] + 7.0f * sinf(side_yaw);
+                const float side = dist <= 9.0f && offset <= 0 ? -7.0f : 7.0f;
+                npc->stuck_counter = 0;
+                npc->follow_active = false;
+                npc->pos[0] = owner->pos[0] + side * c;
+                npc->pos[1] = owner->pos[1] + side * s;
 #else
                 npc->pos[0] = owner->pos[0] - 4.0f;
                 npc->pos[1] = owner->pos[1] - 3.0f;
@@ -8384,8 +8399,6 @@ static void SvrUpdateNpcAI(ServerState* state)
             // column. Aim for the closer flank, using ordinary collisions.
             if (dist <= 9.0f)
             {
-                const float yaw = owner->input_yaw * (float)(M_PI / 180.0);
-                const float c = cosf(yaw), s = sinf(yaw);
                 const float lateral = dx * c + dy * s;
                 if (fabsf(lateral) < 6.0f)
                 {
