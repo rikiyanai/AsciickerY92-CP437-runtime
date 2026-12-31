@@ -22,7 +22,7 @@ join.write('walker', 327);
 
 // Run with --spacing to inspect the two actors after settling at the Moon spawn.
 const skiing = process.argv.includes('--ski');
-let requested = false, beforeSki = false, afterSki = false, patrol, moved = false, hit = false;
+let requested = false, beforeSki = false, afterSki = false, patrol, moved = false, hit = false, attacked = false;
 const cross = process.argv.includes('--cross');
 const spacing = cross || process.argv.includes('--spacing');
 let clock = 1000, state, ack, companion;
@@ -46,6 +46,7 @@ function snapshot(packet) {
         if (b.readInt16LE(p+26) < b.readInt16LE(p+28)) hit = true;
       } else if (kind === 605 || kind === 606) {
         const x = b.readFloatLE(p+10), y = b.readFloatLE(p+14);
+        if (kind === 606) attacked = true;
         patrol ??= {id, x, y};
         if (id === patrol.id && Math.hypot(x-patrol.x,y-patrol.y) > 1) moved = true;
       }
@@ -67,7 +68,7 @@ function run() {
   clearInterval(tickTimer);
   receive(2, join);
   let stop, seq = 0;
-  for (let i = 0; i < 550; i++) {
+  for (let i = 0; i < (skiing ? 1800 : 550); i++) {
     clock += 8;
     if (ack) { receive(2, ack); ack = null; }
     if (i % 2 === 0) {
@@ -93,8 +94,8 @@ function run() {
     step();
   }
   if (skiing) {
-    console.log({beforeSki, requested, afterSki, patrol, moved, hit});
-    assert(beforeSki && requested && afterSki && moved && hit);
+    console.log({beforeSki, requested, afterSki, patrol, moved, hit, attacked});
+    assert(beforeSki && requested && afterSki && moved && hit && attacked);
     process.exit(0);
   }
   if (spacing) {
