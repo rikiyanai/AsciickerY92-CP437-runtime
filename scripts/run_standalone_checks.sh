@@ -6,6 +6,7 @@ cd "$repo_root"
 
 python3 -m pytest -q \
   scripts/test_compile_actor_visual_profiles_upstream_contract.py \
+  scripts/test_shared_equipment.py \
   scripts/test_fl4131_actor_visual_compile_admission.py \
   scripts/test_glyph_topology_gate_t1.py \
   scripts/test_glyph_topology_gate_t2_fixtures.py \

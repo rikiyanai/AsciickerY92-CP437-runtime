@@ -34,3 +34,13 @@ def test_raw_visible_layer_requires_explicit_ownership():
     p.sources[part['source']]['roles']=[]
     with pytest.raises(ValueError,match='ownership'):
         p.validate_binding(row)
+
+@pytest.mark.parametrize('field',['anchors','animations','angles','projections'])
+def test_recipe_cannot_redefine_xp_frame_contract(field):
+    c=compiler();p=c._equipment_owner()
+    recipe=copy.deepcopy(next(iter(p.doc['recipes'].values())))
+    if field=='anchors':recipe[field][0][1]+=1
+    elif field=='animations':recipe[field][0]+=1
+    else:recipe[field]+=1
+    with pytest.raises(ValueError,match='anchors|topology'):
+        p.compiler.compile(recipe)

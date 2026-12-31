@@ -3,12 +3,12 @@
   "compiler_cutover_complete": true,
   "contract_authority": "reviewed_upstream_source_contract",
   "coverage": {
-    "bound_source_ids": 160,
-    "compiled_rows": 258,
+    "bound_source_ids": 220,
+    "compiled_rows": 3673,
     "frozen_raw_cells": 6807104,
     "frozen_raw_layers": 573,
     "pending_review_units": 0,
-    "server_reachable_keys": 258
+    "server_reachable_keys": 3673
   },
   "fl": "FL-4162",
   "invariants": {
@@ -37,17 +37,22 @@
       "scripts/lib/semantic_roles.py"
     ]
   },
+  "review_scope": {
+    "authored_sources": "hash-verified source ownership; not upstream-frozen or human-approved by this receipt",
+    "authored_stack_rows": 3415,
+    "frozen_review_counts_apply_to": "original upstream XP ledger only"
+  },
   "rq": "RQ-200",
   "runtime_authoritative": true,
   "schema": "fl4162.compiler_cutover.v1",
   "source_hashes": {
     "cell_role_decisions_sha256": "8bb4417991204c47890488ddb6e73d350772023e901ae4842331070468cd9462",
-    "compiler_source_sha256": "74f7977dd29b8a002b85c15cb33699feea4d7ee82733b53418ab93c5c96bd3e6",
+    "compiler_source_sha256": "b20935a8c9741fd25898daf55f4cce3de00e95ed0a0704597dafd52e65886d98",
     "custom_source_contract_sha256": "ca241c52c17d774f7be01cd068c8067a47cab11707927dc7228eedc5696a1711",
     "family_contract_freeze_sha256": "ab8490bd1c88bdbc0864a264af609b014733081b9fc0c65b905618162a4b1798",
-    "generated_provenance_sha256": "9898808cf1e7954e2698979e19cfebd8159f0004eb07f4f0c61cb861123239b2",
-    "generated_table_sha256": "9a2d06f11f54e93da5c0970c4c134c0f31c9cf0d29d618980caeb055ba9aeeb4",
-    "profile_bindings_sha256": "0a6da54c4ecc9855ad21dfd2b9ddec230f0c413d31dfc0eb46fcfb58bf59effa",
-    "server_reachable_keys_sha256": "d5488e1e78ffbf05af316cebdff30fddf7615d17970ac5826dc28e7e5697cab5"
+    "generated_provenance_sha256": "85b573010120c0455d57c37af2b0696a82d177c597f929e555bb1d21bf8c5834",
+    "generated_table_sha256": "85068ac2ede97214744ba51f0200e20d29812ceb832813eed8c83508e1f908e2",
+    "profile_bindings_sha256": "3e38a026506307131a95fcdb0a3026119023dc45b4e9491352eabe2a2a64ff10",
+    "server_reachable_keys_sha256": "6eda405949a7b9aeccb9053dbfdde8d9ad2c838b3879921619673f3a5b01de8f"
   }
 }

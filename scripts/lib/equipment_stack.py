@@ -92,6 +92,29 @@ class Compiler:
         half=sum(big.anim_lens)
         cells=[];metadata=[]
         sw=recipe.get('swoosh')
+        animations=list(big.anim_lens)
+        if sw:
+            s=self.load(sw['source'])
+            if (s.angles,s.projs)!=(big.angles,big.projs) or s.frame_width>bw or s.frame_height>bh:
+                raise ValueError(f'{name}: incompatible swoosh topology')
+            if not 0<=sw['animation']<len(big.anim_lens):
+                raise ValueError(f'{name}: invalid source animation')
+            animations=s.anim_lens[:1]
+        if (recipe['angles'],recipe['projections'],recipe['animations'])!=(big.angles,big.projs,animations):
+            raise ValueError(f'{name}: declared topology does not match XP sources')
+        # Native Canvas inherits the largest sheet's L0 anchors. A recipe may
+        # describe those anchors, but cannot redefine the source's ground/ref.
+        def digit(x,y):
+            g=big.layers[0].cells[x*big.height+y][0]
+            return g-48 if 48<=g<=57 else g-65+10 if 65<=g<=90 else -1
+        anchors=[[bw,0,0],[bw,2*bh,0]]
+        for reflection in range(2):
+            y=digit(reflection,1) if big.height>1 and big.width>reflection else -1
+            if 0<=y<=2*bh:anchors[reflection][1]=2*bh-y if reflection else y
+            z=digit(reflection,2) if big.height>2 and big.width>reflection else -1
+            if z>=0:anchors[reflection][2]=-z
+        if recipe['anchors']!=anchors:
+            raise ValueError(f'{name}: declared anchors do not match XP sources')
         output_half=sum(recipe['animations'])
         for angle in range(big.angles):
             for refl in range(big.projs):
