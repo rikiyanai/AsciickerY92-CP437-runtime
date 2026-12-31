@@ -181,6 +181,13 @@ static void TestIntentFrame()
 		// the physics step turns it back into the intended world direction
 		MpStepWorldDir(local, yaw, moved);
 		CHECK(Near(moved[0], cosf(r)) && Near(moved[1], sinf(r)));
+
+		// A skier supplies a world-oriented force already. Its zero step yaw
+		// must preserve that direction, while the ordinary NPC above retains
+		// the inverse frame produced by RaptureNpcIntentFromWorld.
+		float skiing[2];
+		MpStepWorldDir(world, 0.0f, skiing);
+		CHECK(Near(skiing[0], cosf(r)) && Near(skiing[1], sinf(r)));
 		// whereas a raw world vector (the pre-existing chase convention)
 		// moves at 2*theta + 90 deg, which is only right for theta = -90.
 		float raw[2];

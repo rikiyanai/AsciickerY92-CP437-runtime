@@ -177,8 +177,10 @@ for needle in ("move_dx_world = dx * cosf(yaw_rad) - dy * sinf(yaw_rad);",
                "next.yaw = MpWrapYaw(input.yaw);"):
     if needle not in mp_step_src:
         fail("MpStepOnce force/yaw rotation changed; RaptureNpcIntentFromWorld inverts it")
-if "step_input.yaw = npc->intent_dir;" not in server_src:
-    fail("NPC physics step yaw must still come from intent_dir (RaptureNpcIntentFromWorld assumes it)")
+if "step_input.ski = npc->on_skis && npc->hp > 0;" not in server_src:
+    fail("the NPC step must identify an alive skier before selecting its force frame")
+if "step_input.yaw = step_input.ski ? 0.0f : npc->intent_dir;" not in server_src:
+    fail("ordinary NPC force must retain intent_dir; world-oriented ski force must not be rotated twice")
 if "!have_alive_players && !have_rapture_players" not in server_src:
     fail("NPC physics must keep stepping while a player is in the rapture window")
 
