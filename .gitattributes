@@ -1,3 +1,16 @@
 # Failure evidence is append-only across merges.
 docs/FAILURE_LOG.md merge=fl-append
 *.bin binary
+
+# These files are raw-byte inputs/receipts of the cross-platform XP compiler.
+/scripts/compile_actor_visual_profiles.py text eol=lf
+/scripts/lib/equipment_stack.py text eol=lf
+/scripts/lib/equipment_profiles.py text eol=lf
+/scripts/lib/visual_input_hashes.py text eol=lf
+/assets/actor_visual_profiles/source/profile_bindings.json text eol=lf
+/assets/actor_visual_profiles/source/custom_source_contract.json text eol=lf
+/assets/actor_visual_profiles/source/equipment/profiles.json text eol=lf
+/assets/actor_visual_profiles/current/*.json text eol=lf
+/engine/actor_visual_profile_table.generated.h text eol=lf
+/server/actor_visual_reachability_identity.generated.h text eol=lf
+/docs/research/ascii/semantic_maps/upstream_xp_cell_contract/compiler_cutover.json text eol=lf

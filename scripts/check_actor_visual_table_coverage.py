@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from lib.visual_input_hashes import source_input_hashes
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -218,6 +219,8 @@ def _check_freshness(
         raise SystemExit(
             "compiler cutover receipt is stale: " + ", ".join(stale_receipt)
         )
+    if receipt.get("compiled_input_hashes") != source_input_hashes(REPO_ROOT):
+        raise SystemExit("compiler cutover receipt is stale: compiled XP/compiler inputs")
     invariants = receipt.get("invariants") or {}
     required_invariants = (
         "render_operation_separate_from_semantic_contributions",

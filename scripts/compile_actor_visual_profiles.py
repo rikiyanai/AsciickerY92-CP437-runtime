@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Compile server-reachable ActorVisualProfile rows into current artifacts.
 
-The production rows are derived from the server reachability contract and the
-upstream sprite resolver/load semantics. No authored profile JSON participates
-in this track.
+Required keys come from the actual C++ server runtime and catalog. Authored
+profiles provide source-owned XP composition for those keys; they cannot
+remove a requirement or supply a client fallback.
 
 FL-4131/FL-4049 Stage A/B governance (added 2026-05):
   - Every _load_xp() call invokes _assert_glyphs_admitted_for_source(), which
@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from compile_glyph_manifest import sha256_manifest
+from lib.visual_input_hashes import source_input_hashes
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -2259,6 +2260,7 @@ def emit_current() -> None:
             "generated_provenance_sha256": _sha256_file(GENERATED_PROVENANCE),
             "compiler_source_sha256": _sha256_file(Path(__file__)),
         },
+        "compiled_input_hashes": source_input_hashes(REPO_ROOT),
         "legacy_owner_deletion": deletion_evidence,
         "invariants": {
             "render_operation_separate_from_semantic_contributions": True,

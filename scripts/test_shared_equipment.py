@@ -44,3 +44,29 @@ def test_recipe_cannot_redefine_xp_frame_contract(field):
     else:recipe[field]+=1
     with pytest.raises(ValueError,match='anchors|topology'):
         p.compiler.compile(recipe)
+
+@pytest.mark.parametrize('relative',[
+    'scripts/lib/equipment_stack.py',
+    'assets/actor_visual_profiles/source/equipment/profiles.json',
+])
+def test_compiled_input_hash_tracks_compositor_and_authored_content(tmp_path,relative):
+    from lib.visual_input_hashes import source_input_hashes
+    # Copy the real input closure, then alter one actual input without changing
+    # bindings or the server keyset. No live candidate files are modified.
+    before=source_input_hashes(ROOT)
+    for name in before:
+        path=tmp_path/name;path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes((ROOT/name).read_bytes())
+    spec=importlib.util.spec_from_file_location('equipment_freshness_checker',ROOT/'scripts/check_actor_visual_table_coverage.py')
+    checker=importlib.util.module_from_spec(spec);spec.loader.exec_module(checker)
+    checker.REPO_ROOT=tmp_path
+    paths=(checker.DEFAULT_TABLE,checker.DEFAULT_REACHABILITY,
+           checker.DEFAULT_BINDINGS,checker.DEFAULT_CONTRACT_FREEZE,
+           checker.DEFAULT_CELL_DECISIONS,checker.DEFAULT_CUTOVER_RECEIPT)
+    checker._check_freshness(*paths)
+    path=tmp_path/relative;path.write_bytes(path.read_bytes()+b'\n')
+    after=source_input_hashes(tmp_path)
+    assert after[relative]!=before[relative]
+    assert {k for k in before if before[k]!=after[k]}=={relative}
+    with pytest.raises(SystemExit,match='compiled XP/compiler inputs'):
+        checker._check_freshness(*paths)
