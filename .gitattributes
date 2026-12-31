@@ -14,3 +14,4 @@ docs/FAILURE_LOG.md merge=fl-append
 /engine/actor_visual_profile_table.generated.h text eol=lf
 /server/actor_visual_reachability_identity.generated.h text eol=lf
 /docs/research/ascii/semantic_maps/upstream_xp_cell_contract/compiler_cutover.json text eol=lf
+/scripts/test_world_item_sources.sh text eol=lf
