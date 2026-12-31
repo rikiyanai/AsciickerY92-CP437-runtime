@@ -2099,7 +2099,7 @@ def _emit_generated_header(
             "",
         ]
     )
-    GENERATED_HEADER.write_text("\n".join(lines), encoding="utf-8")
+    GENERATED_HEADER.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def emit_current() -> None:
@@ -2156,7 +2156,7 @@ def emit_current() -> None:
             sort_keys=True,
         )
         + "\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     source_ids = sorted(
         {
@@ -2211,7 +2211,7 @@ def emit_current() -> None:
     }
     UPSTREAM_CONTRACT_CUTOVER.write_text(
         json.dumps(cutover_receipt, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
 
 
