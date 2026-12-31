@@ -27,6 +27,8 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libgdal-dev gdal-bin
           python -m pip install "GDAL==$(gdal-config --version)"
       - run: ./scripts/run_standalone_checks.sh
+      - name: Load shared equipment with the production XP loader
+        run: bash scripts/test_world_item_sources.sh
       - run: make numabe-test
       - name: Enforce standalone repository hygiene
         shell: bash

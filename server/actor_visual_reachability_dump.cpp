@@ -59,6 +59,21 @@ int main()
 		printf("]}%s\n", (i + 1 < kAppearanceCatalogProfileCount) ? "," : "");
 	}
 	printf("  ],\n");
+	printf("  \"catalog_items\": [\n");
+	for(int i=0;i<kAppearanceCatalogItemCount;i++) {
+		const AppearanceCatalogItemDef& item=kAppearanceCatalogItems[i];
+		printf("    {\"id\":%u,\"slot\":%u,\"mount\":%u,\"usage\":%u,\"slug\":",(unsigned)item.id,(unsigned)item.slot_kind_id,(unsigned)item.mount_definition_id,(unsigned)item.gameplay_kind);
+		EmitJsonString(item.slug);printf(",\"world\":");EmitJsonString(item.world_sprite_path);
+		printf(",\"inventory\":");EmitJsonString(item.inventory_sprite_path);
+		printf("}%s\n",i+1<kAppearanceCatalogItemCount?",":"");
+	}
+	printf("  ],\n  \"catalog_mounts\": [\n");
+	for(int i=0;i<kAppearanceCatalogMountCount;i++) {
+		const AppearanceCatalogMountDef& mount=kAppearanceCatalogMounts[i];
+		printf("    {\"id\":%u,\"state\":%u,\"rig\":%u,\"slug\":",(unsigned)mount.id,(unsigned)mount.runtime_mount_state,(unsigned)mount.rig_id);
+		EmitJsonString(mount.slug);printf("}%s\n",i+1<kAppearanceCatalogMountCount?",":"");
+	}
+	printf("  ],\n");
 	printf("  \"errors\": [],\n");
 	printf("  \"reachable_key_count\": %zu,\n", keys.size());
 	printf("  \"reachable_keys\": [\n");

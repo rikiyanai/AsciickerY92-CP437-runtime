@@ -999,8 +999,9 @@ bool UpdateAuthoritativeWorldItemAppearance(
 			// same geometry so the proof cannot make a grey strip pass again.
 			PlacedBlockGeometry row_geometry = {};
 			char row_geometry_err[160] = {};
-			if (!PlacedBlockGeometryFromSpriteProjection(
+			if (!WorldItemGeometryFromSpriteProjection(
 					spr3d,
+					catalog_item && catalog_item->placeable,
 					catalog_item ? catalog_item->collision_radius_units : 0.0f,
 					catalog_item ? catalog_item->collision_height_units : 0.0f,
 					&row_geometry,

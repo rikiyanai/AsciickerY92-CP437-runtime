@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include "game.h"
+#include "projectile_looks.generated.h"
 #include "minimap_controls.h"
 #include "ski_controls.h"
 #include "game_utility.h"
@@ -1642,7 +1643,8 @@ void Game::Render(uint64_t _stamp, AnsiCell* ptr, int width, int height)
 		if (!projectile_visuals[i].active)
 			continue;
 		uint64_t elapsed = stamp - projectile_visuals[i].spawn_stamp;
-		if (elapsed >= PROJECTILE_VISUAL_LIFETIME_US)
+		const ProjectileLookDef* look = ProjectileLookFor(projectile_visuals[i].item_definition_id);
+		if (!look || elapsed >= ProjectileFlightUs(look,projectile_visuals[i].from,projectile_visuals[i].to)+look->after_us)
 		{
 			projectile_visuals[i].active = false;
 			continue;

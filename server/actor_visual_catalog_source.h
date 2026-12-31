@@ -162,17 +162,17 @@ static constexpr AppearanceCatalogProfileDef kAppearanceCatalogProfiles[] = {
 	{APPEARANCE_CATALOG_DEFAULT_PROFILE_ID, 101, "default_profile", nullptr, 0,
 	 APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER},
 	{APPEARANCE_CATALOG_WALLACE_PROFILE_ID, 102, "wallace_player", nullptr, 0,
-	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
+	 APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER},
 	{APPEARANCE_CATALOG_GROMIT_PROFILE_ID, 103, "gromit_companion", nullptr, 0,
 	 APPEARANCE_PROFILE_REACHABILITY_FIXED_COMPANION},
 	{APPEARANCE_CATALOG_GRANDMA_PROFILE_ID, 104, "grandma_player", nullptr, 0,
-	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
+	 APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER},
 	{APPEARANCE_CATALOG_DRACULA_PROFILE_ID, 105, "dracula_player", nullptr, 0,
-	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
+	 APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER},
 	{APPEARANCE_CATALOG_WITCH_PROFILE_ID, 106, "witch_player", nullptr, 0,
-	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
+	 APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER},
 	{APPEARANCE_CATALOG_COOKER_PROFILE_ID, 107, "cooker_player", nullptr, 0,
-	 APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER},
+	 APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER},
 };
 static constexpr int kAppearanceCatalogProfileCount =
 	sizeof(kAppearanceCatalogProfiles) / sizeof(kAppearanceCatalogProfiles[0]);
@@ -214,6 +214,9 @@ static constexpr AppearanceCatalogItemDef kAppearanceCatalogItems[] = {
 	// 420 to 426: what players can build with, from the file that the Rust game reads too. Their
 	// pictures are drawn from the boxes that are in the way.
 	BLOCK_CATALOG_ITEM_ROWS
+    {440, APPEARANCE_SLOT_KIND_HEAD, 0, 0, APPEARANCE_CATALOG_GAMEPLAY_WEARABLE, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, "witch_hat", "assets/sprites/item-witch-hat.xp", "assets/sprites/item-witch-hat.xp"},
+    {441, APPEARANCE_SLOT_KIND_WEAPON, 0, APPEARANCE_PRESENTATION_KIND_ATTACK, APPEARANCE_CATALOG_GAMEPLAY_WEAPON, 12, 1, 14.0f, 1.25f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, "witch_wand", "assets/sprites/item-witch-wand.xp", "assets/sprites/item-witch-wand.xp"},
+    {442, APPEARANCE_SLOT_KIND_MOUNT, 972, 0, APPEARANCE_CATALOG_GAMEPLAY_MOUNTABLE, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, "broom_mountable", "assets/sprites/witch-broom.xp", "assets/sprites/witch-broom.xp"},
 };
 static constexpr int kAppearanceCatalogItemCount =
 	sizeof(kAppearanceCatalogItems) / sizeof(kAppearanceCatalogItems[0]);
@@ -224,6 +227,7 @@ static constexpr int kAppearanceCatalogItemCount =
 static constexpr AppearanceCatalogMountDef kAppearanceCatalogMounts[] = {
 	{950, 1, APPEARANCE_RIG_MOUNTED_RIDER_SEAM, "wolf_mount"},
 	{951, 2, APPEARANCE_RIG_MOUNTED_RIDER_SEAM, "bee_mount"},
+    {972, 2, 1, "broom_mount"},
 };
 static constexpr int kAppearanceCatalogMountCount =
 	sizeof(kAppearanceCatalogMounts) / sizeof(kAppearanceCatalogMounts[0]);

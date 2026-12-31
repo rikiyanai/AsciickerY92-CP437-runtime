@@ -7,6 +7,7 @@
 // synthesis.
 
 #include "actor_presentation_input.h"
+#include "actor_visual_cells.h"
 #include "actor_presentation_result.h"
 #include "../server/actor_visual_catalog_source.h"
 #include "../server/actor_visual_reachability_identity.generated.h"
@@ -922,20 +923,10 @@ static inline Sprite* LoadActorVisualProfileCellPayloadSprite(
 				ACTOR_VISUAL_PROFILE_FAILURE_PROFILE_UNAVAILABLE,
 				out_failure_reason, sprite);
 		}
-		for (int cell_index = 0;
-			cell_index < payload.width * payload.height;
-			cell_index++)
-		{
-			const size_t payload_cell_index =
-				(size_t)frame_index * (size_t)payload.width *
-				(size_t)payload.height + (size_t)cell_index;
-			const CompiledActorVisualCell& cell =
-				payload.cells[payload_cell_index];
-			frame->cell[cell_index].fg = cell.fg;
-			frame->cell[cell_index].bk = cell.bg;
-			frame->cell[cell_index].gl = (uint8_t)cell.glyph;
-			frame->cell[cell_index].spare = cell.spare;
-		}
+
+        if(!DecodeActorVisualFrame(payload,(unsigned)frame_index,frame->cell,
+                                   (size_t)payload.width*payload.height))
+            return FailActorVisualProfileLoad(slot,counters,ACTOR_VISUAL_PROFILE_FAILURE_PROFILE_UNAVAILABLE,out_failure_reason,sprite);
 	}
 	size_t name_len = strlen("actor_visual_profile:") + strlen(profile->id) + 1;
 	sprite->name = (char*)malloc(name_len);

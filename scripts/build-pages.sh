@@ -6,6 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+python3 scripts/check_actor_visual_sources.py
+
 if [ "${1:-}" != --server ]; then
   WATCHDOG_ALLOW_MISSING_SERVER=1 ./build-web.sh
 fi

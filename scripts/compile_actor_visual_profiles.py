@@ -27,6 +27,7 @@ import hashlib
 import json
 import re
 import struct
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -129,7 +130,7 @@ def _repo_rel(path: Path) -> str:
     try:
         return path.relative_to(REPO_ROOT).as_posix()
     except ValueError:
-        return str(path)
+        return path.as_posix()
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -1224,6 +1225,8 @@ def _profile_bindings(
             contract = _custom_source_contract().get((source_xp, source_id))
             if contract is None or row.get("source_commit") != contract.get("source_commit"):
                 _fail(f"profile binding row {row_index} has stale custom provenance")
+        elif contract_kind == "authored_stack":
+            _equipment_owner().validate_binding(row)
         else:
             _fail(f"profile binding row {row_index} has an unknown source contract kind")
         profile_ids.add(profile_id)
@@ -1234,6 +1237,16 @@ def _profile_bindings(
         orphan = len(set(by_key) - expected)
         _fail(f"profile bindings differ from server reachability: missing={missing} orphan={orphan}")
     return by_key
+
+
+_EQUIPMENT_SOURCE_OWNER = None
+def _equipment_owner():
+    global _EQUIPMENT_SOURCE_OWNER
+    if _EQUIPMENT_SOURCE_OWNER is None:
+        from lib.equipment_profiles import Profiles
+        from types import SimpleNamespace
+        _EQUIPMENT_SOURCE_OWNER = Profiles(SimpleNamespace(**globals()))
+    return _EQUIPMENT_SOURCE_OWNER
 
 
 def _first_multi_frame_anim(sprite: Sprite) -> int:
@@ -1518,6 +1531,8 @@ def _profile_layers(
 def _profile_for_binding(
     key: dict[str, Any], binding: dict[str, Any]
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    if binding.get("source_contract_kind") == "authored_stack":
+        return _equipment_owner().profile(key, binding)
     source_xp = binding["source_xp"]
     source_id = binding["source_xp_id"]
     profile_id = binding["profile_id"]
@@ -1612,6 +1627,8 @@ def _compile_profile_cells(
 	profile: dict[str, Any],
 	xp_cache: dict[str, XpSprite],
 ) -> tuple[dict[str, Any], list[AnsiCellTuple], list[FrameMetaTuple]]:
+    if "authored_recipe" in profile:
+        return _equipment_owner().cells(profile)
     profile_id = profile["id"]
     target_frames = _target_frame_count(profile)
     resolved_layers = []
@@ -1996,15 +2013,49 @@ def _emit_generated_header(
         anim_lens = ", ".join(str(int(v)) for v in profile["anim_lens"])
         lines.append(f"static constexpr uint16_t kCompiledActorVisualCellPayloadAnimLens_{index}[] = {{{anim_lens}}};")
     lines.append("")
+    # Intern exact cell values and exact complete frames. No colour,
+    # height, glyph or transparency value is discarded by this encoding.
+    values, value_ids, runs, frame_ids, offsets = [], {}, [], {}, []
+    encoded=bytearray()
+    def integer(value):
+        while value>=128:encoded.append((value&127)|128);value>>=7
+        encoded.append(value)
+    def run(count,value):
+        integer(count);integer(value)
+    for entry in cell_entries:
+        stride = entry["width"] * entry["height"]
+        row = []
+        for first in range(0, len(entry["cells"]), stride):
+            frame = entry["cells"][first:first+stride]
+            # Exact byte equality retains every cell, without another giant
+            # tuple graph for each interned frame. This is not a hash-only key.
+            identity = (entry["width"], entry["height"], bytes(v for c in frame for v in c))
+            if identity not in frame_ids:
+                frame_ids[identity] = len(encoded)
+                current, count = None, 0
+                for cell in frame:
+                    if cell not in value_ids:
+                        value_ids[cell] = len(values); values.append(cell)
+                    value = value_ids[cell]
+                    if value == current and count < 65535:
+                        count += 1
+                    else:
+                        if count: run(count,current)
+                        current, count = value, 1
+                if count: run(count,current)
+            row.append(frame_ids[identity])
+        offsets.append(row)
+    lines.append("static constexpr CompiledActorVisualCell kCompiledActorVisualCellValues[] = {")
+    for g,f,b,h in values: lines.append(f"    {{{g}u, {f}, {b}, {h}}},")
+    lines.append("};")
+    import base64
+    encoded_text=base64.b64encode(encoded).decode('ascii')
+    lines.append('static constexpr char kCompiledActorVisualCellRuns[] =')
+    for i in range(0,len(encoded_text),120):lines.append('    "'+encoded_text[i:i+120]+'"')
+    lines.append(';')
     for index, cell_entry in enumerate(cell_entries):
-        lines.append(f"static constexpr CompiledActorVisualCell kCompiledActorVisualCells_{index}[] = {{")
-        cells = cell_entry["cells"]
-        for i in range(0, len(cells), 4):
-            chunk = ", ".join(
-                f"{{{int(glyph)}u, {int(fg)}, {int(bg)}, {int(spare)}}}"
-                for glyph, fg, bg, spare in cells[i : i + 4]
-            )
-            lines.append(f"    {chunk},")
+        lines.append(f"static constexpr uint32_t kCompiledActorVisualFrameRunOffsets_{index}[] = {{")
+        _write_wrapped_ints(lines, offsets[index])
         lines.append("};")
         lines.append(f"static constexpr CompiledActorVisualFrameMeta kCompiledActorVisualFrameMeta_{index}[] = {{")
         for ref, meta_xy in cell_entry["frame_meta"]:
@@ -2030,7 +2081,7 @@ def _emit_generated_header(
             + f"{len(profile['anim_lens'])}, "
             + f"kCompiledActorVisualCellPayloadAnimLens_{index}, "
             + f"kCompiledActorVisualFrameMeta_{index}, "
-            + f"kCompiledActorVisualCells_{index}"
+            + f"kCompiledActorVisualCellValues, kCompiledActorVisualFrameRunOffsets_{index}, kCompiledActorVisualCellRuns, {len(values)}, {len(encoded)}"
             + "},"
         )
     lines.extend(
@@ -2080,26 +2131,25 @@ def _emit_generated_header(
             "};",
             "static constexpr int kActorVisualCatalogSeatCount = 0;",
             "",
-            "static constexpr ActorVisualCatalogItem kActorVisualCatalogItems[] = {",
-            '    {402, 302, 0, 4, "shield_item", "assets/sprites/item-shield.xp", "assets/sprites/item-shield.xp"},',
-            '    {409, 303, 0, 1, "normal_sword", "assets/sprites/item-sword.xp", "assets/sprites/item-sword.xp"},',
-            '    {410, 301, 0, 4, "normal_helmet", "assets/sprites/item-helmet.xp", "assets/sprites/item-helmet.xp"},',
-            '    {411, 306, 0, 4, "normal_armour", "assets/sprites/item-armor.xp", "assets/sprites/item-armor.xp"},',
-            '    {412, 307, 950, 5, "wolf_mountable", "assets/sprites/wolfie.xp", "assets/sprites/wolfie.xp"},',
-            '    {413, 307, 951, 5, "bee_mountable", "assets/sprites/bigbee.xp", "assets/sprites/bigbee.xp"},',
-            '    {ACTOR_VISUAL_PROFILE_ITEM_WEAPON_CROSSBOW_ID, 303, 0, 1, "weapon_crossbow", "assets/sprites/item-crossbow.xp", "assets/sprites/item-crossbow.xp"},',
-            "};",
-            "static constexpr int kActorVisualCatalogItemCount = sizeof(kActorVisualCatalogItems) / sizeof(kActorVisualCatalogItems[0]);",
-            "",
-            "static constexpr ActorVisualCatalogMount kActorVisualCatalogMounts[] = {",
-            '    {950, 1, "wolf_mount"},',
-            '    {951, 2, "bee_mount"},',
-            "};",
-            "static constexpr int kActorVisualCatalogMountCount = sizeof(kActorVisualCatalogMounts) / sizeof(kActorVisualCatalogMounts[0]);",
-            "",
         ]
     )
-    GENERATED_HEADER.write_text("\n".join(lines), encoding="utf-8")
+    catalog = _read_json(SERVER_REACHABILITY)
+    items = catalog.get("catalog_items")
+    mounts = catalog.get("catalog_mounts")
+    if not items or not mounts:
+        _fail("fresh C++ server dump must include item and mount definitions")
+    lines.append("static constexpr ActorVisualCatalogItem kActorVisualCatalogItems[] = {")
+    for item in items:
+        lines.append("    {" + ", ".join([str(item[k]) for k in ("id","slot","mount","usage")] + [_cpp_string(item[k]) for k in ("slug","world","inventory")]) + "},")
+    lines.extend(["};", "static constexpr int kActorVisualCatalogItemCount = sizeof(kActorVisualCatalogItems)/sizeof(kActorVisualCatalogItems[0]);"])
+    lines.append("static constexpr ActorVisualCatalogMount kActorVisualCatalogMounts[] = {")
+    for mount in mounts:
+        lines.append("    {"+str(mount["id"])+", "+str(mount["state"])+", "+_cpp_string(mount["slug"])+"},")
+    lines.extend(["};", "static constexpr int kActorVisualCatalogMountCount = sizeof(kActorVisualCatalogMounts)/sizeof(kActorVisualCatalogMounts[0]);"])
+    # One immutable data owner across translation units. Internal linkage
+    # duplicated the large cell pool into every runtime facade consumer.
+    text=re.sub(r"^static constexpr (?!const char\*)", "inline constexpr ", "\n".join(lines),flags=re.MULTILINE)
+    GENERATED_HEADER.write_text(text, encoding="utf-8")
 
 
 def emit_current() -> None:
@@ -2127,6 +2177,8 @@ def emit_current() -> None:
         "catalog_profiles": catalog_profiles,
         "compile_rule": "exact server C++ reachable keys bind to hash-verified authored XP contracts",
     }
+    if any("authored_recipe" in p for p in profiles):
+        source_doc["authored_stack_sha256"] = _sha256_file(REPO_ROOT / "assets/actor_visual_profiles/source/equipment/profiles.json")
     xp_cache: dict[str, XpSprite] = {}
     cell_entries = []
     for profile in profiles:
@@ -2173,6 +2225,11 @@ def emit_current() -> None:
         "runtime_authoritative": True,
         "authority_owner": "compiled_actor_visual_profile_table",
         "contract_authority": freeze["contract_authority"],
+        "review_scope": {
+            "frozen_review_counts_apply_to": "original upstream XP ledger only",
+            "authored_stack_rows": sum("authored_recipe" in p for p in profiles),
+            "authored_sources": "hash-verified source ownership; not upstream-frozen or human-approved by this receipt",
+        },
         "coverage": {
             "server_reachable_keys": len(reachable_keys),
             "compiled_rows": len(profiles),

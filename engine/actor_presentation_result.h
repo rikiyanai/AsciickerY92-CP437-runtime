@@ -6,7 +6,7 @@
 
 struct Sprite;
 
-static const int ACTOR_VISUAL_MAX_RENDER_LAYERS = 8;
+static const int ACTOR_VISUAL_MAX_RENDER_LAYERS = 16;
 
 // Actor visual presentation result. FL-4048 restart boundary: this no longer
 // depends on retired presentation-bundle storage compatibility.

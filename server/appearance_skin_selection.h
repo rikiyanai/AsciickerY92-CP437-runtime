@@ -7,10 +7,9 @@
 // target against the appearance catalog, and applies it through the normal
 // appearance owner. Clients never send profile or skin ids.
 //
-// Every selectable profile must be a FIXED_PLAYER catalog profile with no
-// starter loadout: those profiles publish exactly the no-equipment
-// IDLE_WALK / ATTACK / DEATH keys, so switching between them can never
-// produce a CompiledActorVisualKey without a compiled row.
+// Every selectable player profile publishes its full server-derived equipment
+// and mount key space. The compiler must supply native source recipes for that
+// space; a missing visual never makes an otherwise valid item ineligible.
 
 #include <stddef.h>
 #include <stdint.h>
@@ -44,18 +43,18 @@ constexpr bool CatalogProfileIsSelectable(uint16_t profile_id, int index = 0)
 		? false
 		: (kAppearanceCatalogProfiles[index].id == profile_id
 			? (kAppearanceCatalogProfiles[index].reachability_policy ==
-				   APPEARANCE_PROFILE_REACHABILITY_FIXED_PLAYER &&
+				   APPEARANCE_PROFILE_REACHABILITY_FULL_PLAYER &&
 			   kAppearanceCatalogProfiles[index].starter_count == 0)
 			: CatalogProfileIsSelectable(profile_id, index + 1));
 }
 
-constexpr bool AllSelectableSkinsAreFixedPlayers(int index = 0)
+constexpr bool AllSelectableSkinsHaveRuntimeProfiles(int index = 0)
 {
 	return index >= kAppearanceSelectableSkinCount
 		? true
 		: (CatalogProfileIsSelectable(
 			   kAppearanceSelectableSkins[index].appearance_profile_id) &&
-		   AllSelectableSkinsAreFixedPlayers(index + 1));
+		   AllSelectableSkinsHaveRuntimeProfiles(index + 1));
 }
 
 constexpr size_t AliasLength(const char* alias, size_t n = 0)
@@ -80,8 +79,8 @@ static_assert(kAppearanceSelectableSkinCount > 0,
 static_assert(kAppearanceSelectableSkins[APPEARANCE_SELECTABLE_SKIN_DEFAULT_INDEX]
                       .appearance_profile_id == APPEARANCE_CATALOG_WALLACE_PROFILE_ID,
               "default selectable skin must stay the Wallace scene profile");
-static_assert(appearance_skin_selection_detail::AllSelectableSkinsAreFixedPlayers(),
-              "every selectable skin must be a FIXED_PLAYER catalog profile without starters");
+static_assert(appearance_skin_selection_detail::AllSelectableSkinsHaveRuntimeProfiles(),
+              "every selectable skin must be a FULL_PLAYER catalog profile without starters");
 static_assert(appearance_skin_selection_detail::AllAliasesFitWire(),
               "every selectable alias must fit STRUCT_REQ_JOIN_V2::requested_skin");
 

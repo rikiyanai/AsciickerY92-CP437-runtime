@@ -118,7 +118,8 @@ def _literal_to_int(token: str) -> int:
 
 def _table_keys(path: Path) -> set[tuple[int, ...]]:
     text = path.read_text(encoding="utf-8")
-    marker = "static constexpr CompiledActorVisualRow kCompiledActorVisualRows[] = {"
+    marker = "inline constexpr CompiledActorVisualRow kCompiledActorVisualRows[] = {"
+    if marker not in text: marker = "static constexpr CompiledActorVisualRow kCompiledActorVisualRows[] = {"
     start = text.index(marker)
     end = text.index("};", start)
     block = text[start:end]

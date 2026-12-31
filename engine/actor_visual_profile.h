@@ -174,6 +174,12 @@ struct CompiledActorVisualFrameMeta
 	int16_t meta_xy[2];
 };
 
+struct CompiledActorVisualCellRun
+{
+	uint16_t count;
+	uint32_t value;
+};
+
 struct CompiledActorVisualCellPayload
 {
 	const char* profile_id;
@@ -186,6 +192,12 @@ struct CompiledActorVisualCellPayload
 	const uint16_t* anim_lens;
 	const CompiledActorVisualFrameMeta* frame_meta;
 	const CompiledActorVisualCell* cells;
+	// Optional lossless frame interning and cell runs. A null index retains
+	// the contiguous legacy layout for existing callers and test fixtures.
+	const uint32_t* frame_run_offsets;
+	const char* runs;
+	uint32_t cell_value_count;
+	uint32_t run_count; // decoded byte length of base64-packed varint (count, value) pairs
 };
 
 struct ActorVisualCatalogProfile

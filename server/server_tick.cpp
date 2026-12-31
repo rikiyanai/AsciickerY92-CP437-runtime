@@ -1172,7 +1172,8 @@ static bool SvrSeedLegacyBlockWorldItem(ServerState* state,
     return seeded > 0;
 }
 
-// Lays the blocks to build with on a map of the solo demo, after the items of the map itself.
+// Lays shared demo pickups after the items of the map itself. Catalog-owned
+// slot, style and mount identity must be initialized just as for map-authored items.
 static int SvrLaySoloBlocks(ServerState* state,
                             const SvrActorVisualProfileCatalog* cache,
                             const char* map_path)
@@ -1203,7 +1204,9 @@ static int SvrLaySoloBlocks(ServerState* state,
             it->owner_id = 0xFFFF;
             memcpy(it->pos, pile.pos, sizeof(it->pos));
             it->item_definition_id = item_def->id;
-            it->visual_style_id = pile.visual_style_id;
+            it->visual_style_id = SvrNormalizeAppearanceVisualStyleId(pile.visual_style_id);
+            it->equip_slot_kind_id = SvrEquipSlotKindForCatalogItem(item_def);
+            it->mount_definition_id = item_def->mount_definition_id;
             it->gameplay_kind = item_def->gameplay_kind;
             it->source_kind = SVR_ITEM_SOURCE_MAP_A3D;
             laid++;

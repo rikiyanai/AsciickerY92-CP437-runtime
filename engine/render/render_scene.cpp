@@ -15,6 +15,7 @@
 #include "rapture_timeline.h"
 #include "rapture_beam.h"
 #include "rapture_standoff.h"
+#include "projectile_looks.generated.h"
 
 #include <math.h>
 #include <vector>
@@ -38,13 +39,14 @@ namespace
 {
 struct ProjectileLineCellWriter
 {
+	const ProjectileLookDef* look;
 	void operator()(AnsiCell* cell, float, const float* vary) const
 	{
 		if (!cell || !vary)
 			return;
 		cell->fg = (uint8_t)vary[0];
-		cell->bk = 16;
-		cell->gl = (uint8_t)vary[1];
+		if(look->background != 255) cell->bk = look->background;
+		cell->gl = look->interpolate_glyphs ? (uint8_t)vary[1] : (vary[1] > 0.7f ? look->head_glyph : look->tail_glyph);
 		cell->spare = 0;
 	}
 };
@@ -60,8 +62,14 @@ static void RenderProjectileLines(Renderer* r, AnsiCell* ptr, int width, int hei
 		if (!line->active)
 			continue;
 		uint64_t elapsed = stamp >= line->spawn_stamp ? stamp - line->spawn_stamp : 0;
-		const float travel = elapsed >= 300000 ? 1.0f : (float)elapsed / 300000.0f;
-		float tail = travel - 0.18f;
+		const ProjectileLookDef* look = ProjectileLookFor(line->item_definition_id);
+		if(!look) continue;
+		const uint64_t flight = ProjectileFlightUs(look,line->from,line->to);
+		const uint64_t lifetime = flight + look->after_us;
+		const uint64_t delay = look->delay_us < flight/2 ? look->delay_us : flight/2;
+		if(elapsed < delay || elapsed >= lifetime) continue;
+		const float travel = elapsed >= flight ? 1.0f : (float)(elapsed-delay)/(float)(flight-delay);
+		float tail = travel - look->tail_fraction;
 		if (tail < 0.0f)
 			tail = 0.0f;
 		float moving_from_world[3] = {};
@@ -84,15 +92,15 @@ static void RenderProjectileLines(Renderer* r, AnsiCell* ptr, int width, int hei
 		float fade = 1.0f;
 		if (stamp >= line->spawn_stamp)
 		{
-			fade = elapsed >= 450000 ? 0.0f : 1.0f - (float)elapsed / 450000.0f;
+			fade = elapsed >= lifetime ? 0.0f : 1.0f - (float)elapsed / (float)lifetime;
 		}
 		if (fade <= 0.0f)
 			continue;
-		float from_vary[2] = { 231.0f, (float)'=' };
-		float to_vary[2] = { fade > 0.45f ? 226.0f : 220.0f, (float)'-' };
+		float from_vary[2] = { (float)look->tail_color, look->interpolate_glyphs ? (float)look->tail_glyph : 0.0f };
+		float to_vary[2] = { (float)(fade > 0.45f ? look->head_color : look->dim_head_color), look->interpolate_glyphs ? (float)look->head_glyph : 1.0f };
 		CellLine<Sample, 2, ProjectileLineCellWriter>(
-			r->sample_buffer.ptr, ptr, width, height, from, to, '-', 226,
-			from_vary, to_vary, ProjectileLineCellWriter());
+			r->sample_buffer.ptr, ptr, width, height, from, to, (char)look->head_glyph, look->head_color,
+			from_vary, to_vary, ProjectileLineCellWriter{look});
 	}
 }
 // UFO rapture death beam (spec §5): a wide vertical cone of warm yellow light

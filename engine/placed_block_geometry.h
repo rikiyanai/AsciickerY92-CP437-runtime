@@ -84,6 +84,39 @@ static inline bool PlacedBlockGeometryFromSpriteProjection(
 		return true;
 }
 
+// Loose equipment retains its authored projection origin. Only placeable blocks
+// must be anchored at pos.z and scaled to catalog-owned collision dimensions.
+static inline bool WorldItemGeometryFromSpriteProjection(
+	const Sprite* sprite,
+	bool placeable,
+	float authored_half_extent,
+	float authored_height,
+	PlacedBlockGeometry* out,
+	char* errbuf = 0,
+	int errbuf_size = 0)
+{
+	if (placeable)
+		return PlacedBlockGeometryFromSpriteProjection(sprite, authored_half_extent,
+			authored_height, out, errbuf, errbuf_size);
+	if (out)
+		*out = {};
+	if (!sprite)
+		return false;
+	for (int i = 0; i < 6; i++)
+		if (!isfinite(sprite->proj_bbox[i]))
+			return false;
+	if (sprite->proj_bbox[5] < sprite->proj_bbox[4])
+		return false;
+	if (out)
+	{
+		out->half_extent = authored_half_extent;
+		out->height = authored_height;
+		out->visual_bottom_z = sprite->proj_bbox[4];
+		out->visual_top_z = sprite->proj_bbox[5];
+	}
+	return true;
+}
+
 static inline bool PlacedBlockGeometryLoadFromSpritePath(
 	const char* path,
 	const char* slug,

@@ -1,0 +1,4 @@
+#include "engine/placed_block_geometry.h"
+#include <cassert>
+#include <cstdio>
+int main(int argc,char**argv){assert(argc==6);for(int a=1;a<argc;a++){auto*s=LoadSprite(argv[a],argv[a],0,false,false);assert(s);PlacedBlockGeometry g;char error[200];assert(WorldItemGeometryFromSpriteProjection(s,false,1,2,&g,error,200));assert(g.visual_bottom_z==s->proj_bbox[4]);assert(g.visual_top_z==s->proj_bbox[5]);if(s->proj_bbox[4]!=0){assert(!WorldItemGeometryFromSpriteProjection(s,true,1,2,&g,error,200));} printf("PASS loose %s bounds=%g..%g\n",argv[a],s->proj_bbox[4],s->proj_bbox[5]);FreeSprite(s);} Sprite block={};block.proj_bbox[0]=-4;block.proj_bbox[1]=4;block.proj_bbox[2]=-4;block.proj_bbox[3]=4;block.proj_bbox[5]=16;PlacedBlockGeometry g;assert(WorldItemGeometryFromSpriteProjection(&block,true,4,16,&g));assert(g.visual_top_z==16);block.proj_bbox[4]=-1;assert(!WorldItemGeometryFromSpriteProjection(&block,true,4,16,&g));puts("PASS placed block anchor remains required");}
