@@ -21,7 +21,9 @@ for (const [offset, key] of [[3,'COMPILED_TABLE_SHA256'],[68,'IDS_SHA256'],[133,
 join.write('walker', 327);
 
 // Run with --spacing to inspect the two actors after settling at the Moon spawn.
-const skiing = process.argv.includes('--ski');
+const respawn = process.argv.includes('--respawn');
+const skiing = respawn || process.argv.includes('--ski');
+let died = false, revived;
 let requested = false, beforeSki = false, afterSki = false, patrol, moved = false, hit = false, attacked = false;
 const cross = process.argv.includes('--cross');
 const spacing = cross || process.argv.includes('--spacing');
@@ -38,6 +40,13 @@ function snapshot(packet) {
     if (skiing) {
       const id = b.readUInt16LE(p), kind = b.readUInt16LE(p+7);
       if (id === 0) {
+        if (respawn) {
+          if (b.readInt16LE(p+26) <= 0) died = true;
+          else if (died && !revived) {
+            assert.equal(kind, 600, 'first living snapshot still wears dropped skis');
+            revived = {tick:b.readUInt32LE(4), x:b.readFloatLE(p+10), y:b.readFloatLE(p+14)};
+          }
+        }
         if (!requested && b.readUInt32LE(4) >= 5) {
           assert.notEqual(kind, 605);
           beforeSki = true;
@@ -68,7 +77,7 @@ function run() {
   clearInterval(tickTimer);
   receive(2, join);
   let stop, seq = 0;
-  for (let i = 0; i < (skiing ? 1800 : 550); i++) {
+  for (let i = 0; i < (respawn ? 16500 : skiing ? 1800 : 550); i++) {
     clock += 8;
     if (ack) { receive(2, ack); ack = null; }
     if (i % 2 === 0) {
@@ -77,7 +86,7 @@ function run() {
       move[0] = 77; // M
       move.writeInt8(cross ? (t >= 15 && t < 20 ? 127 : 0) : spacing ? 0 : t >= 15 && t < 37 ? -127 : t >= 78 ? 127 : 0, 1);
       if (skiing) {
-        move[1] = 0;
+        move[1] = revived && t > revived.tick + 130 && t < revived.tick + 180 ? 127 : 0;
         move[4] = 32;
         if (!requested && t >= 10) {
           const pickup = Buffer.alloc(16);
@@ -94,6 +103,11 @@ function run() {
     step();
   }
   if (skiing) {
+    if (respawn) {
+      assert(revived && state.tick > revived.tick + 180);
+      assert(Math.hypot(state.x-revived.x, state.y-revived.y) > 2, 'movement lost after respawn');
+      console.log({revived, state});
+    }
     console.log({beforeSki, requested, afterSki, patrol, moved, hit, attacked});
     assert(beforeSki && requested && afterSki && moved && hit && attacked);
     process.exit(0);

@@ -8117,6 +8117,10 @@ static void SvrProcessRespawns(ServerState* state)
                 // No stale gameplay state survives death.
                 ps->hp = ps->max_hp;
                 ps->death_tick = 0;
+                // Publish the new life without the previous loadout's ski pose.
+                ps->on_skis = false;
+                ps->ski_pushing = false;
+                ps->on_snow = false;
                 ps->knockback[0] = 0;
                 ps->knockback[1] = 0;
                 ps->mount_state = MOUNT::NONE;
